@@ -1,0 +1,14 @@
+\documentclass[border=4pt]{standalone}
+\usepackage{modeltex-dmn}
+\begin{document}
+\begin{dmndiagram}
+  \DMNDecision[at={(0,0)}]{elig}{Eligibility}
+  \DMNInput[at={(-3.6,-3.2)}]{inc}{Income}
+  \DMNInput[at={(0,-3.2)}]{age}{Age}
+  \DMNKnowledge[at={(3.6,-3.2)}]{rules}{Eligibility rules}
+  \DMNSource[at={(4.8,0)}]{pol}{Credit policy}
+  \DMNInformation{inc}{elig}   \DMNInformation{age}{elig}
+  \DMNKnowledgeRequirement{rules}{elig}
+  \DMNAuthority{pol}{elig}
+\end{dmndiagram}
+\end{document}

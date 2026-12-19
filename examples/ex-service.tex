@@ -1,0 +1,11 @@
+\documentclass[border=4pt]{standalone}
+\usepackage{modeltex-dmn}
+\begin{document}
+\begin{dmndiagram}
+  \DMNDecisionListed[at={(0,0)}]{loan}{Approve loan}{Amount\\Score}
+  \DMNDecision[at={(0,-3.4)}]{score}{Compute score}
+  \DMNInput[at={(0,-6)}]{hist}{History}
+  \DMNInformation{score}{loan}  \DMNInformation{hist}{score}
+  \DMNService{svc}{(loan)(score)}{Loan service}
+\end{dmndiagram}
+\end{document}

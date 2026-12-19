@@ -1,20 +1,65 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ModelTeX-dmn — Decision Model and Notation</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head><body>
-<header class="site-header"><div class="wrap nav"><a class="nav-brand" href="./"><img src="favicon.svg" alt=""><span>ModelTeX<span class="suffix">-dmn</span></span></a><nav class="nav-links"><a href="#overview">Overview</a><a href="#install">Installation</a><a href="#scope">Scope</a><a href="https://github.com/xexeo/ModelTeX-dmn">GitHub ↗</a><a href="./">EN</a><a href="pt/">PT-BR</a></nav></div></header>
-<main><section class="hero"><div class="wrap"><img class="hero-logo" src="logo.svg" alt="ModelTeX-dmn"><h1>Decision Model and Notation</h1><p class="lead">Decision requirements diagrams, typed dependencies and presentation-only decision tables.</p><p>v0.1.0 · LaTeX / TikZ · LPPL 1.3c</p><div class="cta-row"><a class="btn btn-primary" href="https://github.com/xexeo/ModelTeX-dmn">Source ↗</a><a class="btn btn-secondary" href="https://xexeo.github.io/ModelTeX/">ModelTeX ↗</a></div></div></section>
-<section class="alt" id="overview"><div class="wrap"><h2>Overview</h2><p>Decision requirements diagrams, typed dependencies and presentation-only decision tables.</p><pre><code>\begin{dmndiagram}
-  \DMNDecision[at={(0,0)}]{eligible}{Eligibility}
-  \DMNInput[below left=15mm and 4mm of eligible]{income}{Income}
-  \DMNKnowledge[below right=15mm and 4mm of eligible]{rules}{Eligibility rules}
-  \DMNSource[right=13mm of eligible]{policy}{Policy}
-  \DMNInformation{income}{eligible}
-  \DMNKnowledgeRequirement{rules}{eligible}
-  \DMNAuthority{policy}{eligible}
-\end{dmndiagram}
-
-\DMNTable{U}{c||c}{Income &amp; Eligible}{
- \DMNRule{1}{\(&lt; 2000\) &amp; Yes}
- \DMNRule{2}{\(\geq 2000\) &amp; No}
-}</code></pre></div></section>
-<section id="install"><div class="wrap"><h2>Installation</h2><p><a href="https://github.com/xexeo/ModelTeX-base">base-magic</a></p><pre><code>pdflatex modeltex-dmn.ins
+<div class="mtx-bar" id="modeltex-bar"><div class="wrap mtx-inner"><a class="mtx-brand" href="https://xexeo.github.io/ModelTeX/">ModelTeX</a><span class="mtx-tag">Diagrams for LaTeX &amp; TikZ</span><span class="mtx-links" aria-label="All packages"><a href="https://xexeo.github.io/ModelTeX-bpmn/">BPMN</a><a href="https://xexeo.github.io/ModelTeX-uml/">UML</a><a href="https://xexeo.github.io/ModelTeX-er/">ER</a><a href="https://xexeo.github.io/ModelTeX-dfd/">DFD</a><a href="https://xexeo.github.io/ModelTeX-idef/">IDEF</a><a href="https://xexeo.github.io/ModelTeX-pertcpm/">PERT/CPM</a><a href="https://xexeo.github.io/ModelTeX-aris/">ARIS</a><a href="https://xexeo.github.io/ModelTeX-organogram/">Organogram</a><a href="https://xexeo.github.io/ModelTeX-archimate/">ArchiMate</a></span></div></div>
+  <header class="site-header"><div class="wrap nav"><a class="nav-brand" href="./"><img src="favicon.svg" alt=""><span>ModelTeX<span class="suffix">-dmn</span></span></a><nav class="nav-links"><a href="#overview">Overview</a><a href="#examples">Examples</a><a href="#commands">Commands</a><a href="#install">Installation</a><a href="#scope">Scope</a><a href="https://github.com/xexeo/ModelTeX-dmn">GitHub ↗</a><a href="./">EN</a><a href="pt/">PT-BR</a></nav></div></header>
+<main><section class="hero"><div class="wrap"><img class="hero-logo" src="logo.svg" alt="ModelTeX-dmn"><h1>Decision Model and Notation</h1><p class="lead">Decision requirements diagrams in LaTeX, following the DMN 1.3 notation, with decision services, listed inputs and decision tables with hit policy.</p><p>v0.2.0 · LaTeX / TikZ · LPPL 1.3c</p><div class="cta-row"><a class="btn btn-primary" href="https://github.com/xexeo/ModelTeX-dmn">Source ↗</a><a class="btn btn-secondary" href="https://github.com/xexeo/ModelTeX">ModelTeX hub ↗</a><a class="btn btn-secondary" href="https://xexeo.github.io/ModelTeX/">ModelTeX ↗</a></div></div></section>
+<section class="alt" id="overview"><div class="wrap"><h2>Overview</h2><p>Decision requirements diagrams (DRD) with the DMN 1.3 symbols, typed requirements between elements, and decision tables with a hit policy. Two languages share the same core: concise modeling commands, or the underlying TikZ styles.</p>
+<h3>Elements</h3><table><thead><tr><th>Element</th><th>Shape</th><th>Command</th></tr></thead><tbody>
+<tr><td>Decision</td><td>rectangle</td><td><code>\DMNDecision</code></td></tr>
+<tr><td>Input data</td><td>rectangle with semicircular ends</td><td><code>\DMNInput</code></td></tr>
+<tr><td>Business knowledge model</td><td>rectangle with two cut corners</td><td><code>\DMNKnowledge</code></td></tr>
+<tr><td>Knowledge source</td><td>three straight sides and one wavy side</td><td><code>\DMNSource</code></td></tr>
+<tr><td>Decision service</td><td>box around the grouped elements, split by a line</td><td><code>\DMNService</code></td></tr>
+<tr><td>Annotation</td><td>text box linked to a target</td><td><code>\DMNAnnotation</code></td></tr>
+<tr><td>Decision with listed inputs</td><td>rectangle split in two parts</td><td><code>\DMNDecisionListed</code></td></tr>
+</tbody></table>
+<h3>Requirements</h3><table><thead><tr><th>Requirement</th><th>Line</th><th>Arrowhead</th><th>Command</th></tr></thead><tbody>
+<tr><td>Information requirement</td><td>solid</td><td>filled arrow</td><td><code>\DMNInformation</code></td></tr>
+<tr><td>Knowledge requirement</td><td>dashed</td><td>open arrow</td><td><code>\DMNKnowledgeRequirement</code></td></tr>
+<tr><td>Authority requirement</td><td>dashed</td><td>filled circle</td><td><code>\DMNAuthority</code></td></tr>
+<tr><td>Association</td><td>dotted</td><td>none</td><td><code>\DMNAssociation</code></td></tr>
+</tbody></table></div></section>
+<section id="examples"><div class="wrap"><h2>Examples</h2>
+<h3>Decision requirements diagram</h3><pre><code>\begin{dmndiagram}
+  \DMNDecision[at={(0,0)}]{elig}{Eligibility}
+  \DMNInput[at={(-3.6,-3.2)}]{inc}{Income}
+  \DMNInput[at={(0,-3.2)}]{age}{Age}
+  \DMNKnowledge[at={(3.6,-3.2)}]{rules}{Eligibility rules}
+  \DMNSource[at={(4.8,0)}]{pol}{Credit policy}
+  \DMNInformation{inc}{elig}   \DMNInformation{age}{elig}
+  \DMNKnowledgeRequirement{rules}{elig}
+  \DMNAuthority{pol}{elig}
+\end{dmndiagram}</code></pre>
+<div class="fig"><img src="ex-drd.png" alt="Decision requirements diagram"></div>
+<h3>Decision service</h3><pre><code>\begin{dmndiagram}
+  \DMNDecisionListed[at={(0,0)}]{loan}{Approve loan}{Amount\\Score}
+  \DMNDecision[at={(0,-3.4)}]{score}{Compute score}
+  \DMNInput[at={(0,-6)}]{hist}{History}
+  \DMNInformation{score}{loan}  \DMNInformation{hist}{score}
+  \DMNService{svc}{(loan)(score)}{Loan service}
+\end{dmndiagram}</code></pre>
+<div class="fig"><img src="ex-service.png" alt="Decision service"></div>
+<h3>Decision table</h3><pre><code>\DMNTable[Eligibility]{U}{cc||c}{Income &amp; Age &amp; Eligible}{
+  \DMNRule{1}{$&lt;2000$ &amp; $\geq 18$ &amp; Yes}
+  \DMNRule{2}{$\geq 2000$ &amp; $\geq 18$ &amp; No}
+  \DMNRule{3}{--- &amp; $&lt;18$ &amp; No}}</code></pre>
+<div class="fig"><img src="ex-table.png" alt="Decision table"></div>
+</div></section>
+<section class="alt" id="commands"><div class="wrap"><h2>Commands</h2><p>The environment <code>dmndiagram</code> opens a DRD; placement is explicit.</p><table><thead><tr><th>Command</th><th>Purpose</th></tr></thead><tbody>
+<tr><td><code>\DMNDecision[opts]{id}{label}</code></td><td>Decision element.</td></tr>
+<tr><td><code>\DMNInput[opts]{id}{label}</code></td><td>Input data element.</td></tr>
+<tr><td><code>\DMNKnowledge[opts]{id}{label}</code></td><td>Business knowledge model element.</td></tr>
+<tr><td><code>\DMNSource[opts]{id}{label}</code></td><td>Knowledge source element.</td></tr>
+<tr><td><code>\DMNAnnotation[opts]{id}{text}{target}</code></td><td>Annotation linked to a target element.</td></tr>
+<tr><td><code>\DMNDecisionListed[opts]{id}{label}{inputs}</code></td><td>Decision with a list of inputs.</td></tr>
+<tr><td><code>\DMNService[opts]{id}{(d1)(d2)}{label}</code></td><td>Decision service grouping the listed nodes.</td></tr>
+<tr><td><code>\DMNInformation[opts]{from}{to}</code></td><td>Information requirement.</td></tr>
+<tr><td><code>\DMNKnowledgeRequirement[opts]{from}{to}</code></td><td>Knowledge requirement.</td></tr>
+<tr><td><code>\DMNAuthority[opts]{from}{to}</code></td><td>Authority requirement.</td></tr>
+<tr><td><code>\DMNAssociation[opts]{from}{to}</code></td><td>Association.</td></tr>
+<tr><td><code>\DMNTable[name]{policy}{columns}{headers}{rules}</code></td><td>Decision table with hit policy.</td></tr>
+<tr><td><code>\DMNRule{n}{cells}</code></td><td>One rule of a decision table.</td></tr>
+</tbody></table>
+<p>TikZ styles: <code>dmn decision</code>, <code>dmn input</code>, <code>dmn knowledge</code>, <code>dmn source</code>, <code>dmn service</code>, <code>dmn annotation</code>, <code>dmn information</code>, <code>dmn knowledge requirement</code>, <code>dmn authority</code>, <code>dmn association</code>.</p></div></section>
+<section id="install"><div class="wrap"><h2>Installation</h2><p>Engines: pdfLaTeX and LuaLaTeX. Depends on <a href="https://github.com/xexeo/ModelTeX-base">modeltex-base</a>, which must be installed first.</p><pre><code>pdflatex modeltex-dmn.ins
 pdflatex modeltex-dmn.dtx
-pdflatex examples/demo.tex</code></pre><p><a href="manual.pdf">PDF manual</a> · <a href="demo.pdf">Example PDF</a></p></div></section><section class="alt" id="scope"><div class="wrap"><h2>Scope</h2><p>Initial DRD subset and explicit tabular presentation only; XML/DMNDI import, full service compartments, FEEL parsing, hit-policy validation and execution remain planned. The CTAN decision-table package already covers decision tables.</p><p><a href="https://www.omg.org/spec/DMN/1.6">DMN 1.6 (DRD subset) ↗</a></p></div></section></main><footer><div class="wrap">Geraldo Xexéo · COPPE/UFRJ · ModelTeX</div></footer></body></html>
+pdflatex examples/demo.tex</code></pre><p><a href="manual.pdf">PDF manual</a> · <a href="demo.pdf">Example PDF</a></p></div></section><section class="alt" id="scope"><div class="wrap"><h2>Scope</h2><p>Initial DRD subset and explicit tabular presentation only; XML/DMNDI import, full service compartments, FEEL parsing, hit-policy validation and execution remain planned. The CTAN decision-table package already covers decision tables.</p><p><a href="https://www.omg.org/spec/DMN/1.3">OMG DMN 1.3 ↗</a> · <a href="https://github.com/xexeo/ModelTeX">ModelTeX hub ↗</a></p></div></section></main><footer><div class="wrap">Geraldo Xexéo · COPPE/UFRJ · ModelTeX</div></footer></body></html>

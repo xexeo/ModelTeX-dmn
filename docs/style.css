@@ -386,3 +386,16 @@ tr:last-child td { border-bottom: 0; }
 
 .hero-logo {width:min(100%,720px);height:auto;}
 pre {overflow-x:auto;}
+
+/* ModelTeX top header (family bar) and flags */
+.mtx-bar{background:#1B2540;color:#fff;font-size:.82rem}
+.mtx-inner{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:7px 0}
+.mtx-brand{color:#fff;font-weight:800;letter-spacing:.02em;font-size:.95rem;text-decoration:none}
+.mtx-brand::first-letter{color:#E08A2E}
+.mtx-tag{color:#C9D1E6}
+.mtx-links{margin-left:auto;display:flex;flex-wrap:wrap;gap:4px 14px}
+.mtx-links a{color:#E8ECF7;text-decoration:none}
+.mtx-links a:hover{color:#E08A2E}
+.flag{display:inline-block;width:18px;height:12px;margin-right:5px;vertical-align:-1px;border-radius:2px;background-size:cover;box-shadow:0 0 0 1px rgba(0,0,0,.18)}
+.flag-us{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 19 13'><rect width='19' height='13' fill='%23fff'/><g fill='%23B22234'><rect width='19' height='1'/><rect y='2' width='19' height='1'/><rect y='4' width='19' height='1'/><rect y='6' width='19' height='1'/><rect y='8' width='19' height='1'/><rect y='10' width='19' height='1'/><rect y='12' width='19' height='1'/></g><rect width='8' height='7' fill='%233C3B6E'/></svg>")}
+.flag-br{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 14'><rect width='20' height='14' fill='%23009C3B'/><path d='M10 1.6 18.2 7 10 12.4 1.8 7z' fill='%23FFDF00'/><circle cx='10' cy='7' r='3.1' fill='%23002776'/></svg>")}

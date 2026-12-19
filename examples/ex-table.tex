@@ -1,0 +1,8 @@
+\documentclass[border=4pt]{standalone}
+\usepackage{modeltex-dmn}
+\begin{document}
+\DMNTable[Eligibility]{U}{cc||c}{Income & Age & Eligible}{
+  \DMNRule{1}{$<2000$ & $\geq 18$ & Yes}
+  \DMNRule{2}{$\geq 2000$ & $\geq 18$ & No}
+  \DMNRule{3}{--- & $<18$ & No}}
+\end{document}

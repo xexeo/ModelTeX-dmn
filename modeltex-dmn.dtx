@@ -1,104 +1,246 @@
+% \iffalse meta-comment
+%
+% modeltex-dmn.dtx -- Decision Model and Notation (DRD and decision tables) with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex modeltex-dmn.ins  to generate modeltex-dmn.sty (the .ins is written by hand),
+% and  lualatex modeltex-dmn.dtx  (three times) to typeset this manual.
+% \fi
+%
 % \iffalse
 %<*driver>
 \documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
 \usepackage{modeltex-dmn}
 \usepackage{hyperref}
-\usepackage{graphicx}
+\GetFileInfo{modeltex-dmn.sty}
+\EnableCrossrefs
+\CodelineIndex
+\RecordChanges
 \begin{document}
-\DocInput{modeltex-dmn.dtx}
+  \DocInput{modeltex-dmn.dtx}
+  \PrintChanges
+  \PrintIndex
 \end{document}
 %</driver>
 % \fi
-% \title{The \textsf{modeltex-dmn} package}
-% \author{Geraldo Xexéo \\ PESC/COPPE/UFRJ}
-% \date{19 December 2026 -- v0.1.0}
+%
+% \CheckSum{0}
+% \changes{v0.1.0}{2026/12/19}{First version}
+% \changes{v0.2.0}{2026/12/19}{Rewritten after the OMG DMN 1.3 notation: authority requirement with a filled circle, input data and decision with listed inputs, decision service, annotation, complete decision tables, full manual}
+%
+% \title{The \textsf{modeltex-dmn} package\\\large Decision Model and Notation with TikZ, version 0.2.0}
+% \author{Geraldo Xexéo\\PESC/COPPE/UFRJ}
+% \date{19 December 2026}
 % \maketitle
-% \begin{center}\includegraphics[width=.72\linewidth]{logo.pdf}\end{center}
-% \section{Overview}
-% Decision requirements diagrams, typed dependencies and presentation-only decision tables.
-% Based on \url{https://www.omg.org/spec/DMN/1.6}.
-% Initial DRD subset and explicit tabular presentation only; XML/DMNDI import, full service compartments, FEEL parsing, hit-policy validation and execution remain planned. The CTAN decision-table package already covers decision tables.
-% \section{Easy language}
-% Node commands take optional TikZ keys, an identifier, and a label.
-% The example below uses the public interface.
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-dmn} draws \emph{decision requirements diagrams} (DRD) of the OMG standard Decision Model and Notation (DMN 1.3) and \emph{decision tables}.
+% It belongs to the ModelTeX family and uses \textsf{modeltex-base} for nodes, links, anchors and the arrow-text keys. It works with pdfLaTeX and LuaLaTeX.
+% The package draws: it does not execute FEEL or check the model.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction}
+% A DRD shows which decisions a business takes, which data and knowledge each decision requires, and who is the authority behind it. The notation has four kinds of element and
+% four kinds of requirement (OMG DMN 1.3, clause 6):
+% \begin{center}\small\begin{tabular}{@{}lll@{}}
+% \textbf{Element} & \textbf{Shape} & \textbf{Command}\\\hline
+% Decision & rectangle & \cs{DMNDecision}\\
+% Input data & rectangle with semicircular ends & \cs{DMNInput}\\
+% Business knowledge model & rectangle with two clipped corners & \cs{DMNKnowledge}\\
+% Knowledge source & three straight sides and a wavy one & \cs{DMNSource}\\
+% Decision service & rounded rectangle split by a line & \cs{DMNService}\\
+% Text annotation & open bracket & \cs{DMNAnnotation}\\[2pt]
+% \textbf{Requirement} & \textbf{Line} & \textbf{Command}\\\hline
+% Information & solid, solid arrowhead & \cs{DMNInformation}\\
+% Knowledge & dashed, open arrowhead & \cs{DMNKnowledgeRequirement}\\
+% Authority & dashed, filled circle & \cs{DMNAuthority}\\
+% Association & dotted & \cs{DMNAssociation}
+% \end{tabular}\end{center}
+%
+% \section{The easy language}
+% A diagram is a \texttt{dmndiagram} environment. Every element is a command \cs{DMN}\meta{Element}\oarg{keys}\marg{id}\marg{text}; the keys are \texttt{at=}
+% (a TikZ coordinate), \texttt{color=} (fill colour) and any TikZ key (\texttt{right=2cm of x}, \texttt{minimum width=}\dots). The requirements are commands
+% \oarg{keys}\marg{from}\marg{to}, where \meta{from} and \meta{to} are node ids with an optional anchor (\texttt{income.west}); the keys are the routing keys
+% (\texttt{route=straight\textbar{}curved\textbar{}hv\textbar{}vh}, \texttt{bend=}) and the arrow-text keys (\texttt{label pos}, \texttt{label at}, \texttt{label align}, \texttt{label rotate}) of \textsf{modeltex-base}.
+% The arrow goes from the required element to the element that requires it, as in the standard.
+%
+% \DescribeMacro{dmndiagram}\DescribeMacro{\DMNDecision}\DescribeMacro{\DMNInput}\DescribeMacro{\DMNKnowledge}\DescribeMacro{\DMNSource}
 % \begin{verbatim}
 % \begin{dmndiagram}
-%   \DMNDecision[at={(0,0)}]{eligible}{Eligibility}
-%   \DMNInput[below left=15mm and 4mm of eligible]{income}{Income}
-%   \DMNKnowledge[below right=15mm and 4mm of eligible]{rules}{Eligibility rules}
-%   \DMNSource[right=13mm of eligible]{policy}{Policy}
-%   \DMNInformation{income}{eligible}
-%   \DMNKnowledgeRequirement{rules}{eligible}
-%   \DMNAuthority{policy}{eligible}
+%   \DMNDecision[at={(0,0)}]{elig}{Eligibility}
+%   \DMNInput[at={(-3.6,-3)}]{inc}{Income}
+%   \DMNInput[at={(0,-3)}]{age}{Age}
+%   \DMNKnowledge[at={(3.6,-3)}]{rules}{Eligibility rules}
+%   \DMNSource[at={(4.6,0)}]{pol}{Credit policy}
+%   \DMNInformation{inc}{elig}   \DMNInformation{age}{elig}
+%   \DMNKnowledgeRequirement{rules}{elig}
+%   \DMNAuthority{pol}{elig}
 % \end{dmndiagram}
-%
-% \DMNTable{U}{c||c}{Income & Eligible}{
-%  \DMNRule{1}{\(< 2000\) & Yes}
-%  \DMNRule{2}{\(\geq 2000\) & No}
-% }
 % \end{verbatim}
-% \section{TikZ language}
-% All styles are exposed with a package-specific prefix. Use explicit
-% node coordinates or positioning keys. The shared base-magic offers
-% routing and arrow label options. No global route default is changed.
-% \section{Example}
-% \input{examples/demo-body.tex}
-% \StopEventually{}
+% \DescribeMacro{\DMNDecisionListed}\cs{DMNDecisionListed}\oarg{keys}\marg{id}\marg{name}\marg{inputs}: the \emph{listed input data} option of the standard (Figure 6.2):
+% the inputs, separated by \verb|\\|, are written inside the decision under a dividing line.
+% \DescribeMacro{\DMNService}\cs{DMNService}\oarg{keys}\marg{id}\marg{nodes}\marg{name}: a decision service drawn around the nodes \meta{nodes}, written as for the TikZ key \texttt{fit}: \texttt{(a)(b)};
+% the key \texttt{split=}\meta{fraction} puts the dividing line (default .35 of the height from the top).
+% \DescribeMacro{\DMNAnnotation}\cs{DMNAnnotation}\oarg{keys}\marg{id}\marg{text}\marg{target}: a text annotation joined to \meta{target} by a dotted association.
+%
+% \subsection{Decision tables}
+% \DescribeMacro{\DMNTable}\cs{DMNTable}\oarg{name}\marg{hit policy}\marg{columns}\marg{headers}\marg{rules}. The hit policy is one letter (\texttt{U}, \texttt{A}, \texttt{P}, \texttt{F},
+% \texttt{R}, \texttt{C}, \texttt{O}, \texttt{C+}, \dots), shown in the first header cell. \meta{columns} is a \texttt{tabular} column specification for the data columns; put \texttt{\textbar{}\textbar{}} between
+% the input and the output columns. \DescribeMacro{\DMNRule}\cs{DMNRule}\marg{number}\marg{cells separated by \&} writes one rule.
+% \begin{verbatim}
+% \DMNTable[Eligibility]{U}{cc||c}{Income & Age & Eligible}{
+%   \DMNRule{1}{$<2000$ & $\geq 18$ & Yes}
+%   \DMNRule{2}{$\geq 2000$ & $\geq 18$ & No}
+%   \DMNRule{3}{--- & $<18$ & No}}
+% \end{verbatim}
+%
+% \section{The TikZ language}
+% Everything the easy language does is made of TikZ styles that may be used directly in a \texttt{tikzpicture}:
+% \texttt{dmn decision}, \texttt{dmn input}, \texttt{dmn knowledge}, \texttt{dmn source}, \texttt{dmn service}, \texttt{dmn annotation} for the nodes and
+% \texttt{dmn information}, \texttt{dmn knowledge requirement}, \texttt{dmn authority}, \texttt{dmn association} for the arrows:
+% \begin{verbatim}
+% \node[dmn decision] (d) {Approve loan};
+% \node[dmn input, below=1.5cm of d] (i) {Amount};
+% \draw[dmn information] (i) -- (d);
+% \end{verbatim}
+%
+% \section{Examples}
+% \begin{enumerate}
+% \item A full DRD with the four requirements: \texttt{docs/ex-drd.png}, source \texttt{examples/ex-drd.tex}.
+% \item Listed input data and a decision service: \texttt{docs/ex-service.png}, source \texttt{examples/ex-service.tex}.
+% \item A decision table with hit policy: \texttt{docs/ex-table.png}, source \texttt{examples/ex-table.tex}.
+% \end{enumerate}
+% \IndexPrologue{}
+%
+% \StopEventually{\PrintChanges\PrintIndex}
+%
 % \section{Implementation}
 % \iffalse
 %<*package>
 % \fi
+%
+% \subsection{Identification and dependencies}
 %    \begin{macrocode}
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-dmn}[2026/12/19 v0.1.0 Decision Model and Notation]
-\RequirePackage{base-magic}
-\usetikzlibrary{shapes.geometric,shapes.misc,arrows.meta,fit,calc,positioning}
+\ProvidesPackage{modeltex-dmn}[2026/12/19 v0.2.0 Decision Model and Notation (DRD and decision tables) with TikZ]
+\RequirePackage{modeltex-base}
+\RequirePackage{array,colortbl}
+\usetikzlibrary{shapes.geometric,shapes.misc,shapes.multipart,arrows.meta,fit,calc,positioning}
+%    \end{macrocode}
+%
+% \subsection{The TikZ language: nodes}
+% Colours and the base style (\texttt{dmn node}).
+%    \begin{macrocode}
 \definecolor{mtdmnaccent}{HTML}{25658F}
 \definecolor{mtdmnsoft}{HTML}{E8F4FB}
-\tikzset{dmn node/.style={draw,thick,align=center,minimum width=24mm,
- minimum height=10mm,text width=26mm,inner sep=3pt,font=\small,fill=white},
- dmn color/.style={every node/.append style={draw=mtdmnaccent,fill=mtdmnsoft}},
- dmn edge/.style={draw,thick}}
-\NewDocumentEnvironment{dmndiagram}{O{}}{\begin{tikzpicture}[#1]\bmagicDefaultRoute{straight}}{\end{tikzpicture}}
-\newcommand\mtdmnlink[5][]{\begingroup\bmagicLabelReset\bmagicLink[style={#2},#1]{#3}{#4}{#5}\endgroup}
-\RequirePackage{array}
 \tikzset{
- dmn decision/.style={dmn node},
- dmn input/.style={dmn node,rounded corners=5mm},
- dmn knowledge/.style={dmn node,draw=none,fill=none,
- path picture={\draw[thick,fill=white] ([xshift=3mm]path picture bounding box.north west)
- -- (path picture bounding box.north east)
- -- ([yshift=3mm]path picture bounding box.south east)
- -- ([xshift=-3mm]path picture bounding box.south east)
- -- (path picture bounding box.south west)
- -- ([yshift=-3mm]path picture bounding box.north west)--cycle;}},
- dmn source/.style={dmn node,draw=none,fill=none,
- path picture={\draw[thick,fill=white] (path picture bounding box.north west)
- -- (path picture bounding box.north east)
- -- ([yshift=2mm]path picture bounding box.south east)
- .. controls ([yshift=-2mm]path picture bounding box.south east)
- and ([yshift=4mm]path picture bounding box.south west)
- .. ([yshift=1mm]path picture bounding box.south west)--cycle;}},
- dmn service/.style={draw,rounded corners=4pt,thick,inner sep=8pt},
- dmn information/.style={dmn edge,-{Triangle[length=2.4mm]}},
- dmn knowledge requirement/.style={dmn edge,dashed,-{Latex[open]}},
- dmn authority/.style={dmn edge,dashed,-{Circle[open,length=2mm]}},
- dmn association/.style={dmn edge,dotted,-{Latex[open]}}}
-\NewDocumentCommand\DMNDecision{O{} m m}{\node[dmn decision,#1](#2){#3};}
-\NewDocumentCommand\DMNInput{O{} m m}{\node[dmn input,#1](#2){#3};}
-\NewDocumentCommand\DMNKnowledge{O{} m m}{\node[dmn knowledge,#1](#2){#3};}
-\NewDocumentCommand\DMNSource{O{} m m}{\node[dmn source,#1](#2){#3};}
+  dmn node/.style={draw,thick,align=center,minimum width=28mm,minimum height=11mm,text width=25mm,
+    inner sep=3pt,font=\small,fill=white},
+  dmn color/.style={every node/.append style={draw=mtdmnaccent,fill=mtdmnsoft}},
+  dmn edge/.style={draw,thick},
+%    \end{macrocode}
+% The decision is a rectangle; the input data has two semicircular ends.
+%    \begin{macrocode}
+  dmn decision/.style={dmn node},
+  dmn input/.style={dmn node,shape=rounded rectangle,rounded rectangle arc length=180},
+%    \end{macrocode}
+% The business knowledge model: a rectangle with two clipped corners (top left and bottom right).
+%    \begin{macrocode}
+  dmn knowledge/.style={dmn node,draw=none,fill=none,
+    path picture={\draw[thick,fill=white] ([xshift=3mm]path picture bounding box.north west)
+      -- (path picture bounding box.north east)
+      -- ([yshift=3mm]path picture bounding box.south east)
+      -- ([xshift=-3mm]path picture bounding box.south east)
+      -- (path picture bounding box.south west)
+      -- ([yshift=-3mm]path picture bounding box.north west) -- cycle;}},
+%    \end{macrocode}
+% The knowledge source: three straight sides and a wavy bottom.
+%    \begin{macrocode}
+  dmn source/.style={dmn node,draw=none,fill=none,
+    path picture={\draw[thick,fill=white] (path picture bounding box.north west)
+      -- (path picture bounding box.north east)
+      -- ([yshift=3mm]path picture bounding box.south east)
+      .. controls ([xshift=-8mm,yshift=-1.5mm]path picture bounding box.south east)
+         and ([xshift=8mm,yshift=7.5mm]path picture bounding box.south west)
+      .. ([yshift=3mm]path picture bounding box.south west) -- cycle;}},
+%    \end{macrocode}
+% The decision service (a rounded rectangle divided by a line) and the annotation (an open bracket).
+%    \begin{macrocode}
+  dmn service/.style={draw,rounded corners=6mm,thick,inner sep=6mm},
+  dmn annotation/.style={font=\small,align=left,text width=30mm,inner sep=4pt,draw=none,
+    path picture={\draw[thick] ([xshift=4mm]path picture bounding box.north west)
+      -- (path picture bounding box.north west) -- (path picture bounding box.south west)
+      -- ([xshift=4mm]path picture bounding box.south west);}},
+%    \end{macrocode}
+% The four requirements. The authority requirement ends in a \emph{filled} circle, the knowledge requirement in an open arrowhead (DMN 1.3, Table 1).
+%    \begin{macrocode}
+  dmn information/.style={dmn edge,-{Triangle[length=2.8mm,width=2.4mm]}},
+  dmn knowledge requirement/.style={dmn edge,dashed,-{Straight Barb[length=2.8mm,width=3mm]}},
+  dmn authority/.style={dmn edge,dashed,-{Circle[length=2.2mm]}},
+  dmn association/.style={thin,dotted,-}}
+%    \end{macrocode}
+%
+% \subsection{The easy language}
+% \begin{environment}{dmndiagram}
+% The environment is a \texttt{tikzpicture} in which arrows are straight by default.
+%    \begin{macrocode}
+\NewDocumentEnvironment{dmndiagram}{O{}}
+  {\begin{tikzpicture}[#1]\modeltexDefaultRoute{straight}}
+  {\end{tikzpicture}}
+%    \end{macrocode}
+% \end{environment}
+% Elements: all are nodes made by \cs{modeltexMake}.
+%    \begin{macrocode}
+\NewDocumentCommand\DMNDecision{O{} m m}{\modeltexMake{dmn decision}{#1}{#2}{#3}}
+\NewDocumentCommand\DMNInput{O{} m m}{\modeltexMake{dmn input}{#1}{#2}{#3}}
+\NewDocumentCommand\DMNKnowledge{O{} m m}{\modeltexMake{dmn knowledge}{#1}{#2}{#3}}
+\NewDocumentCommand\DMNSource{O{} m m}{\modeltexMake{dmn source}{#1}{#2}{#3}}
+\NewDocumentCommand\DMNAnnotation{O{} m m m}{\modeltexMake{dmn annotation}{#1}{#2}{#3}%
+  \draw[dmn association] (#2.west) -- (#4);}
+%    \end{macrocode}
+% A decision with its inputs listed inside it (Figure 6.2 of the standard).
+%    \begin{macrocode}
+\NewDocumentCommand\DMNDecisionListed{O{} m m m}{%
+  \modeltexMake{dmn decision,rectangle split,rectangle split parts=2,rectangle split part align={center,center}}{#1}{#2}{#3\nodepart{two}\footnotesize #4}}
+%    \end{macrocode}
+% The decision service is a node fitted around other nodes; its name is written in the upper part.
+%    \begin{macrocode}
+\pgfqkeys{/dmn/service}{split/.store in=\dmn@frac,.unknown/.code={\edef\dmn@srest{\dmn@srest,\pgfkeyscurrentname=\unexpanded{{#1}}}}}
+\NewDocumentCommand\DMNService{O{} m m m}{%
+  \begingroup\def\dmn@frac{.35}\def\dmn@srest{}\pgfqkeys{/dmn/service}{#1}%
+  \edef\dmn@do{\noexpand\node[dmn service,fit=#3,label={[font=\noexpand\small\noexpand\bfseries]above:{#4}}\unexpanded\expandafter{\dmn@srest}] (#2) {};}%
+  \dmn@do
+  \draw[thick] ($(#2.north west)!\dmn@frac!(#2.south west)$) -- ($(#2.north east)!\dmn@frac!(#2.south east)$);
+  \endgroup}
+%    \end{macrocode}
+% The requirements are links of \textsf{modeltex-base}; the line style is passed in the \texttt{style} key.
+%    \begin{macrocode}
+\newcommand\mtdmnlink[5][]{\begingroup\modeltexLabelReset\modeltexLink[style={#2},#1]{#3}{#4}{#5}\endgroup}
 \NewDocumentCommand\DMNInformation{O{} m m}{\mtdmnlink[#1]{dmn information}{#2}{#3}{}}
 \NewDocumentCommand\DMNKnowledgeRequirement{O{} m m}{\mtdmnlink[#1]{dmn knowledge requirement}{#2}{#3}{}}
 \NewDocumentCommand\DMNAuthority{O{} m m}{\mtdmnlink[#1]{dmn authority}{#2}{#3}{}}
 \NewDocumentCommand\DMNAssociation{O{} m m}{\mtdmnlink[#1]{dmn association}{#2}{#3}{}}
-\NewDocumentCommand\DMNService{O{} m m m}{\node[dmn service,fit=#3,label=above:{#4},#1](#2){};}
-% Presentation-only table: explicit column declaration, no FEEL execution.
-\NewDocumentCommand\DMNTable{m m m m}{\begin{tabular}{|c|#2|}\hline
- \textbf{#1} & #3\\\hline\hline #4\end{tabular}}
+%    \end{macrocode}
+%
+% \subsection{Decision tables}
+% A table is a \texttt{tabular}: the first column holds the rule number, the first row the hit policy and the headers.
+% The input and the output columns are separated by a double rule.
+%    \begin{macrocode}
+\NewDocumentCommand\DMNTable{o m m m m}{%
+  \begingroup\IfValueT{#1}{\noindent\textbf{#1}\par\nobreak\smallskip}%
+  \begin{tabular}{|>{\centering\arraybackslash}p{7mm}|#3|}\hline
+    \rowcolor{mtdmnsoft}\textbf{#2} & #4\\\hline\hline
+    #5
+  \end{tabular}\endgroup}
 \NewDocumentCommand\DMNRule{m m}{#1 & #2\\\hline}
 %    \end{macrocode}
 % \iffalse
 %</package>
 % \fi
+% \Finale
 \endinput
