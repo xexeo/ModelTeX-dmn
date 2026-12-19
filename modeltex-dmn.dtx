@@ -17,8 +17,13 @@
 \usepackage{hyperref}
 \GetFileInfo{modeltex-dmn.sty}
 \EnableCrossrefs
-\CodelineIndex
+\PageIndex
 \RecordChanges
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}
+  {fontsize=\small,breaklines,breakanywhere,numbers=left,firstnumber=last,xleftmargin=2em}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
 \begin{document}
   \DocInput{modeltex-dmn.dtx}
   \PrintChanges
@@ -70,7 +75,7 @@
 % The arrow goes from the required element to the element that requires it, as in the standard.
 %
 % \DescribeMacro{dmndiagram}\DescribeMacro{\DMNDecision}\DescribeMacro{\DMNInput}\DescribeMacro{\DMNKnowledge}\DescribeMacro{\DMNSource}
-% \begin{verbatim}
+% \begin{modeltexmanualexample}
 % \begin{dmndiagram}
 %   \DMNDecision[at={(0,0)}]{elig}{Eligibility}
 %   \DMNInput[at={(-3.6,-3)}]{inc}{Income}
@@ -81,7 +86,7 @@
 %   \DMNKnowledgeRequirement{rules}{elig}
 %   \DMNAuthority{pol}{elig}
 % \end{dmndiagram}
-% \end{verbatim}
+% \end{modeltexmanualexample}
 % \DescribeMacro{\DMNDecisionListed}\cs{DMNDecisionListed}\oarg{keys}\marg{id}\marg{name}\marg{inputs}: the \emph{listed input data} option of the standard (Figure 6.2):
 % the inputs, separated by \verb|\\|, are written inside the decision under a dividing line.
 % \DescribeMacro{\DMNService}\cs{DMNService}\oarg{keys}\marg{id}\marg{nodes}\marg{name}: a decision service drawn around the nodes \meta{nodes}, written as for the TikZ key \texttt{fit}: \texttt{(a)(b)};
@@ -92,22 +97,22 @@
 % \DescribeMacro{\DMNTable}\cs{DMNTable}\oarg{name}\marg{hit policy}\marg{columns}\marg{headers}\marg{rules}. The hit policy is one letter (\texttt{U}, \texttt{A}, \texttt{P}, \texttt{F},
 % \texttt{R}, \texttt{C}, \texttt{O}, \texttt{C+}, \dots), shown in the first header cell. \meta{columns} is a \texttt{tabular} column specification for the data columns; put \texttt{\textbar{}\textbar{}} between
 % the input and the output columns. \DescribeMacro{\DMNRule}\cs{DMNRule}\marg{number}\marg{cells separated by \&} writes one rule.
-% \begin{verbatim}
+% \begin{modeltexmanualexample}
 % \DMNTable[Eligibility]{U}{cc||c}{Income & Age & Eligible}{
 %   \DMNRule{1}{$<2000$ & $\geq 18$ & Yes}
 %   \DMNRule{2}{$\geq 2000$ & $\geq 18$ & No}
 %   \DMNRule{3}{--- & $<18$ & No}}
-% \end{verbatim}
+% \end{modeltexmanualexample}
 %
 % \section{The TikZ language}
 % Everything the easy language does is made of TikZ styles that may be used directly in a \texttt{tikzpicture}:
 % \texttt{dmn decision}, \texttt{dmn input}, \texttt{dmn knowledge}, \texttt{dmn source}, \texttt{dmn service}, \texttt{dmn annotation} for the nodes and
 % \texttt{dmn information}, \texttt{dmn knowledge requirement}, \texttt{dmn authority}, \texttt{dmn association} for the arrows:
-% \begin{verbatim}
+% \begin{modeltexmanualexample}
 % \node[dmn decision] (d) {Approve loan};
 % \node[dmn input, below=1.5cm of d] (i) {Amount};
 % \draw[dmn information] (i) -- (d);
-% \end{verbatim}
+% \end{modeltexmanualexample}
 %
 % \section{Examples}
 % \begin{enumerate}
@@ -125,17 +130,17 @@
 % \fi
 %
 % \subsection{Identification and dependencies}
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{modeltex-dmn}[2026/12/19 v0.2.0 Decision Model and Notation (DRD and decision tables) with TikZ]
 \RequirePackage{modeltex-base}
 \RequirePackage{array,colortbl}
 \usetikzlibrary{shapes.geometric,shapes.misc,shapes.multipart,arrows.meta,fit,calc,positioning}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 %
 % \subsection{The TikZ language: nodes}
 % Colours and the base style (\texttt{dmn node}).
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \definecolor{mtdmnaccent}{HTML}{25658F}
 \definecolor{mtdmnsoft}{HTML}{E8F4FB}
 \tikzset{
@@ -143,14 +148,14 @@
     inner sep=3pt,font=\small,fill=white},
   dmn color/.style={every node/.append style={draw=mtdmnaccent,fill=mtdmnsoft}},
   dmn edge/.style={draw,thick},
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % The decision is a rectangle; the input data has two semicircular ends.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
   dmn decision/.style={dmn node},
   dmn input/.style={dmn node,shape=rounded rectangle,rounded rectangle arc length=180},
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % The business knowledge model: a rectangle with two clipped corners (top left and bottom right).
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
   dmn knowledge/.style={dmn node,draw=none,fill=none,
     path picture={\draw[thick,fill=white] ([xshift=3mm]path picture bounding box.north west)
       -- (path picture bounding box.north east)
@@ -158,9 +163,9 @@
       -- ([xshift=-3mm]path picture bounding box.south east)
       -- (path picture bounding box.south west)
       -- ([yshift=-3mm]path picture bounding box.north west) -- cycle;}},
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % The knowledge source: three straight sides and a wavy bottom.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
   dmn source/.style={dmn node,draw=none,fill=none,
     path picture={\draw[thick,fill=white] (path picture bounding box.north west)
       -- (path picture bounding box.north east)
@@ -168,48 +173,48 @@
       .. controls ([xshift=-8mm,yshift=-1.5mm]path picture bounding box.south east)
          and ([xshift=8mm,yshift=7.5mm]path picture bounding box.south west)
       .. ([yshift=3mm]path picture bounding box.south west) -- cycle;}},
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % The decision service (a rounded rectangle divided by a line) and the annotation (an open bracket).
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
   dmn service/.style={draw,rounded corners=6mm,thick,inner sep=6mm},
   dmn annotation/.style={font=\small,align=left,text width=30mm,inner sep=4pt,draw=none,
     path picture={\draw[thick] ([xshift=4mm]path picture bounding box.north west)
       -- (path picture bounding box.north west) -- (path picture bounding box.south west)
       -- ([xshift=4mm]path picture bounding box.south west);}},
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % The four requirements. The authority requirement ends in a \emph{filled} circle, the knowledge requirement in an open arrowhead (DMN 1.3, Table 1).
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
   dmn information/.style={dmn edge,-{Triangle[length=2.8mm,width=2.4mm]}},
   dmn knowledge requirement/.style={dmn edge,dashed,-{Straight Barb[length=2.8mm,width=3mm]}},
   dmn authority/.style={dmn edge,dashed,-{Circle[length=2.2mm]}},
   dmn association/.style={thin,dotted,-}}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 %
 % \subsection{The easy language}
 % \begin{environment}{dmndiagram}
 % The environment is a \texttt{tikzpicture} in which arrows are straight by default.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \NewDocumentEnvironment{dmndiagram}{O{}}
   {\begin{tikzpicture}[#1]\modeltexDefaultRoute{straight}}
   {\end{tikzpicture}}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % \end{environment}
 % Elements: all are nodes made by \cs{modeltexMake}.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \NewDocumentCommand\DMNDecision{O{} m m}{\modeltexMake{dmn decision}{#1}{#2}{#3}}
 \NewDocumentCommand\DMNInput{O{} m m}{\modeltexMake{dmn input}{#1}{#2}{#3}}
 \NewDocumentCommand\DMNKnowledge{O{} m m}{\modeltexMake{dmn knowledge}{#1}{#2}{#3}}
 \NewDocumentCommand\DMNSource{O{} m m}{\modeltexMake{dmn source}{#1}{#2}{#3}}
 \NewDocumentCommand\DMNAnnotation{O{} m m m}{\modeltexMake{dmn annotation}{#1}{#2}{#3}%
   \draw[dmn association] (#2.west) -- (#4);}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % A decision with its inputs listed inside it (Figure 6.2 of the standard).
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \NewDocumentCommand\DMNDecisionListed{O{} m m m}{%
   \modeltexMake{dmn decision,rectangle split,rectangle split parts=2,rectangle split part align={center,center}}{#1}{#2}{#3\nodepart{two}\footnotesize #4}}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % The decision service is a node fitted around other nodes; its name is written in the upper part.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \pgfqkeys{/dmn/service}{split/.store in=\dmn@frac,.unknown/.code={\edef\dmn@srest{\dmn@srest,\pgfkeyscurrentname=\unexpanded{{#1}}}}}
 \NewDocumentCommand\DMNService{O{} m m m}{%
   \begingroup\def\dmn@frac{.35}\def\dmn@srest{}\pgfqkeys{/dmn/service}{#1}%
@@ -217,20 +222,20 @@
   \dmn@do
   \draw[thick] ($(#2.north west)!\dmn@frac!(#2.south west)$) -- ($(#2.north east)!\dmn@frac!(#2.south east)$);
   \endgroup}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % The requirements are links of \textsf{modeltex-base}; the line style is passed in the \texttt{style} key.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \newcommand\mtdmnlink[5][]{\begingroup\modeltexLabelReset\modeltexLink[style={#2},#1]{#3}{#4}{#5}\endgroup}
 \NewDocumentCommand\DMNInformation{O{} m m}{\mtdmnlink[#1]{dmn information}{#2}{#3}{}}
 \NewDocumentCommand\DMNKnowledgeRequirement{O{} m m}{\mtdmnlink[#1]{dmn knowledge requirement}{#2}{#3}{}}
 \NewDocumentCommand\DMNAuthority{O{} m m}{\mtdmnlink[#1]{dmn authority}{#2}{#3}{}}
 \NewDocumentCommand\DMNAssociation{O{} m m}{\mtdmnlink[#1]{dmn association}{#2}{#3}{}}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 %
 % \subsection{Decision tables}
 % A table is a \texttt{tabular}: the first column holds the rule number, the first row the hit policy and the headers.
 % The input and the output columns are separated by a double rule.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \NewDocumentCommand\DMNTable{o m m m m}{%
   \begingroup\IfValueT{#1}{\noindent\textbf{#1}\par\nobreak\smallskip}%
   \begin{tabular}{|>{\centering\arraybackslash}p{7mm}|#3|}\hline
@@ -238,7 +243,7 @@
     #5
   \end{tabular}\endgroup}
 \NewDocumentCommand\DMNRule{m m}{#1 & #2\\\hline}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</package>
 % \fi
