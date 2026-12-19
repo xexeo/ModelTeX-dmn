@@ -1,0 +1,14 @@
+\begin{dmndiagram}
+  \DMNDecision[at={(0,0)}]{eligible}{Eligibility}
+  \DMNInput[below left=15mm and 4mm of eligible]{income}{Income}
+  \DMNKnowledge[below right=15mm and 4mm of eligible]{rules}{Eligibility rules}
+  \DMNSource[right=13mm of eligible]{policy}{Policy}
+  \DMNInformation{income}{eligible}
+  \DMNKnowledgeRequirement{rules}{eligible}
+  \DMNAuthority{policy}{eligible}
+\end{dmndiagram}
+
+\DMNTable{U}{c||c}{Income & Eligible}{
+ \DMNRule{1}{\(< 2000\) & Yes}
+ \DMNRule{2}{\(\geq 2000\) & No}
+}

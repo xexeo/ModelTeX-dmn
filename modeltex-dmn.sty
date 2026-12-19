@@ -1,0 +1,59 @@
+%%
+%% This is file `modeltex-dmn.sty',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-dmn.dtx  (with options: `package')
+%% Copyright (C) 2026 Geraldo Xex^^c3^^a9o.
+%% LPPL 1.3c or later. Generated file; edit the dtx instead.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-dmn}[2026/12/19 v0.1.0 Decision Model and Notation]
+\RequirePackage{base-magic}
+\usetikzlibrary{shapes.geometric,shapes.misc,arrows.meta,fit,calc,positioning}
+\definecolor{mtdmnaccent}{HTML}{25658F}
+\definecolor{mtdmnsoft}{HTML}{E8F4FB}
+\tikzset{dmn node/.style={draw,thick,align=center,minimum width=24mm,
+ minimum height=10mm,text width=26mm,inner sep=3pt,font=\small,fill=white},
+ dmn color/.style={every node/.append style={draw=mtdmnaccent,fill=mtdmnsoft}},
+ dmn edge/.style={draw,thick}}
+\NewDocumentEnvironment{dmndiagram}{O{}}{\begin{tikzpicture}[#1]\bmagicDefaultRoute{straight}}{\end{tikzpicture}}
+\newcommand\mtdmnlink[5][]{\begingroup\bmagicLabelReset\bmagicLink[style={#2},#1]{#3}{#4}{#5}\endgroup}
+\RequirePackage{array}
+\tikzset{
+ dmn decision/.style={dmn node},
+ dmn input/.style={dmn node,rounded corners=5mm},
+ dmn knowledge/.style={dmn node,draw=none,fill=none,
+ path picture={\draw[thick,fill=white] ([xshift=3mm]path picture bounding box.north west)
+ -- (path picture bounding box.north east)
+ -- ([yshift=3mm]path picture bounding box.south east)
+ -- ([xshift=-3mm]path picture bounding box.south east)
+ -- (path picture bounding box.south west)
+ -- ([yshift=-3mm]path picture bounding box.north west)--cycle;}},
+ dmn source/.style={dmn node,draw=none,fill=none,
+ path picture={\draw[thick,fill=white] (path picture bounding box.north west)
+ -- (path picture bounding box.north east)
+ -- ([yshift=2mm]path picture bounding box.south east)
+ .. controls ([yshift=-2mm]path picture bounding box.south east)
+ and ([yshift=4mm]path picture bounding box.south west)
+ .. ([yshift=1mm]path picture bounding box.south west)--cycle;}},
+ dmn service/.style={draw,rounded corners=4pt,thick,inner sep=8pt},
+ dmn information/.style={dmn edge,-{Triangle[length=2.4mm]}},
+ dmn knowledge requirement/.style={dmn edge,dashed,-{Latex[open]}},
+ dmn authority/.style={dmn edge,dashed,-{Circle[open,length=2mm]}},
+ dmn association/.style={dmn edge,dotted,-{Latex[open]}}}
+\NewDocumentCommand\DMNDecision{O{} m m}{\node[dmn decision,#1](#2){#3};}
+\NewDocumentCommand\DMNInput{O{} m m}{\node[dmn input,#1](#2){#3};}
+\NewDocumentCommand\DMNKnowledge{O{} m m}{\node[dmn knowledge,#1](#2){#3};}
+\NewDocumentCommand\DMNSource{O{} m m}{\node[dmn source,#1](#2){#3};}
+\NewDocumentCommand\DMNInformation{O{} m m}{\mtdmnlink[#1]{dmn information}{#2}{#3}{}}
+\NewDocumentCommand\DMNKnowledgeRequirement{O{} m m}{\mtdmnlink[#1]{dmn knowledge requirement}{#2}{#3}{}}
+\NewDocumentCommand\DMNAuthority{O{} m m}{\mtdmnlink[#1]{dmn authority}{#2}{#3}{}}
+\NewDocumentCommand\DMNAssociation{O{} m m}{\mtdmnlink[#1]{dmn association}{#2}{#3}{}}
+\NewDocumentCommand\DMNService{O{} m m m}{\node[dmn service,fit=#3,label=above:{#4},#1](#2){};}
+\NewDocumentCommand\DMNTable{m m m m}{\begin{tabular}{|c|#2|}\hline
+ \textbf{#1} & #3\\\hline\hline #4\end{tabular}}
+\NewDocumentCommand\DMNRule{m m}{#1 & #2\\\hline}
+\endinput
+%%
+%% End of file `modeltex-dmn.sty'.

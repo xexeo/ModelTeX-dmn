@@ -1,0 +1,104 @@
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage{modeltex-dmn}
+\usepackage{hyperref}
+\usepackage{graphicx}
+\begin{document}
+\DocInput{modeltex-dmn.dtx}
+\end{document}
+%</driver>
+% \fi
+% \title{The \textsf{modeltex-dmn} package}
+% \author{Geraldo Xexéo \\ PESC/COPPE/UFRJ}
+% \date{19 December 2026 -- v0.1.0}
+% \maketitle
+% \begin{center}\includegraphics[width=.72\linewidth]{logo.pdf}\end{center}
+% \section{Overview}
+% Decision requirements diagrams, typed dependencies and presentation-only decision tables.
+% Based on \url{https://www.omg.org/spec/DMN/1.6}.
+% Initial DRD subset and explicit tabular presentation only; XML/DMNDI import, full service compartments, FEEL parsing, hit-policy validation and execution remain planned. The CTAN decision-table package already covers decision tables.
+% \section{Easy language}
+% Node commands take optional TikZ keys, an identifier, and a label.
+% The example below uses the public interface.
+% \begin{verbatim}
+% \begin{dmndiagram}
+%   \DMNDecision[at={(0,0)}]{eligible}{Eligibility}
+%   \DMNInput[below left=15mm and 4mm of eligible]{income}{Income}
+%   \DMNKnowledge[below right=15mm and 4mm of eligible]{rules}{Eligibility rules}
+%   \DMNSource[right=13mm of eligible]{policy}{Policy}
+%   \DMNInformation{income}{eligible}
+%   \DMNKnowledgeRequirement{rules}{eligible}
+%   \DMNAuthority{policy}{eligible}
+% \end{dmndiagram}
+%
+% \DMNTable{U}{c||c}{Income & Eligible}{
+%  \DMNRule{1}{\(< 2000\) & Yes}
+%  \DMNRule{2}{\(\geq 2000\) & No}
+% }
+% \end{verbatim}
+% \section{TikZ language}
+% All styles are exposed with a package-specific prefix. Use explicit
+% node coordinates or positioning keys. The shared base-magic offers
+% routing and arrow label options. No global route default is changed.
+% \section{Example}
+% \input{examples/demo-body.tex}
+% \StopEventually{}
+% \section{Implementation}
+% \iffalse
+%<*package>
+% \fi
+%    \begin{macrocode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-dmn}[2026/12/19 v0.1.0 Decision Model and Notation]
+\RequirePackage{base-magic}
+\usetikzlibrary{shapes.geometric,shapes.misc,arrows.meta,fit,calc,positioning}
+\definecolor{mtdmnaccent}{HTML}{25658F}
+\definecolor{mtdmnsoft}{HTML}{E8F4FB}
+\tikzset{dmn node/.style={draw,thick,align=center,minimum width=24mm,
+ minimum height=10mm,text width=26mm,inner sep=3pt,font=\small,fill=white},
+ dmn color/.style={every node/.append style={draw=mtdmnaccent,fill=mtdmnsoft}},
+ dmn edge/.style={draw,thick}}
+\NewDocumentEnvironment{dmndiagram}{O{}}{\begin{tikzpicture}[#1]\bmagicDefaultRoute{straight}}{\end{tikzpicture}}
+\newcommand\mtdmnlink[5][]{\begingroup\bmagicLabelReset\bmagicLink[style={#2},#1]{#3}{#4}{#5}\endgroup}
+\RequirePackage{array}
+\tikzset{
+ dmn decision/.style={dmn node},
+ dmn input/.style={dmn node,rounded corners=5mm},
+ dmn knowledge/.style={dmn node,draw=none,fill=none,
+ path picture={\draw[thick,fill=white] ([xshift=3mm]path picture bounding box.north west)
+ -- (path picture bounding box.north east)
+ -- ([yshift=3mm]path picture bounding box.south east)
+ -- ([xshift=-3mm]path picture bounding box.south east)
+ -- (path picture bounding box.south west)
+ -- ([yshift=-3mm]path picture bounding box.north west)--cycle;}},
+ dmn source/.style={dmn node,draw=none,fill=none,
+ path picture={\draw[thick,fill=white] (path picture bounding box.north west)
+ -- (path picture bounding box.north east)
+ -- ([yshift=2mm]path picture bounding box.south east)
+ .. controls ([yshift=-2mm]path picture bounding box.south east)
+ and ([yshift=4mm]path picture bounding box.south west)
+ .. ([yshift=1mm]path picture bounding box.south west)--cycle;}},
+ dmn service/.style={draw,rounded corners=4pt,thick,inner sep=8pt},
+ dmn information/.style={dmn edge,-{Triangle[length=2.4mm]}},
+ dmn knowledge requirement/.style={dmn edge,dashed,-{Latex[open]}},
+ dmn authority/.style={dmn edge,dashed,-{Circle[open,length=2mm]}},
+ dmn association/.style={dmn edge,dotted,-{Latex[open]}}}
+\NewDocumentCommand\DMNDecision{O{} m m}{\node[dmn decision,#1](#2){#3};}
+\NewDocumentCommand\DMNInput{O{} m m}{\node[dmn input,#1](#2){#3};}
+\NewDocumentCommand\DMNKnowledge{O{} m m}{\node[dmn knowledge,#1](#2){#3};}
+\NewDocumentCommand\DMNSource{O{} m m}{\node[dmn source,#1](#2){#3};}
+\NewDocumentCommand\DMNInformation{O{} m m}{\mtdmnlink[#1]{dmn information}{#2}{#3}{}}
+\NewDocumentCommand\DMNKnowledgeRequirement{O{} m m}{\mtdmnlink[#1]{dmn knowledge requirement}{#2}{#3}{}}
+\NewDocumentCommand\DMNAuthority{O{} m m}{\mtdmnlink[#1]{dmn authority}{#2}{#3}{}}
+\NewDocumentCommand\DMNAssociation{O{} m m}{\mtdmnlink[#1]{dmn association}{#2}{#3}{}}
+\NewDocumentCommand\DMNService{O{} m m m}{\node[dmn service,fit=#3,label=above:{#4},#1](#2){};}
+% Presentation-only table: explicit column declaration, no FEEL execution.
+\NewDocumentCommand\DMNTable{m m m m}{\begin{tabular}{|c|#2|}\hline
+ \textbf{#1} & #3\\\hline\hline #4\end{tabular}}
+\NewDocumentCommand\DMNRule{m m}{#1 & #2\\\hline}
+%    \end{macrocode}
+% \iffalse
+%</package>
+% \fi
+\endinput
