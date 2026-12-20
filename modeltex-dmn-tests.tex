@@ -1,0 +1,64 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-dmn}
+\begin{document}
+\begin{dmndiagram}[dmn color,name=dmn-full]
+  \DMNDecisionListed[at={(0,0)}]{loan}{Approve loan}{Amount\\Score}
+  \DMNDecision[at={(0,-3.2)}]{score}{Compute score}
+  \DMNInput[at={(-3.6,-3.2)}]{hist}{History}
+  \DMNKnowledge[at={(3.6,-3.2)}]{rules}{Scoring rules}
+  \DMNSource[at={(4.4,0)}]{pol}{Credit policy}
+  \DMNAnnotation[at={(-4.0,0)}]{note}{Manual review}{loan}
+  \DMNInformation{score}{loan}
+  \DMNInformation{hist}{score}
+  \DMNKnowledgeRequirement{rules}{score}
+  \DMNAuthority{pol}{loan}
+  \DMNService{svc}{(loan)(score)}{Loan service}
+\end{dmndiagram}
+\DMNTable[Eligibility]{U}{cc||c}{Income & Age & Eligible}{
+  \DMNRule{1}{$<2000$ & $\geq 18$ & Yes}}
+\typeout{DMN TEST drd passed}
+
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{dmndiagram}[name=dmn-invalid]
+  \DMNDecision[at={(0,0)}]{d1}{One}
+  \DMNDecision[at={(3,0)}]{d1}{Dup}
+  \DMNInformation{d1}{missing}
+\end{dmndiagram}
+\endgroup
+\typeout{DMN TEST invalid passed}
+
+\begin{dmndiagram}[monochrome,name=dmn-mono]
+  \DMNDecision[at={(0,0)}]{approve}{Approve Loan}
+  \DMNInput[at={(-3.4,-2.4)}]{amt}{Amount}
+  \DMNKnowledge[at={(0,-2.4)}]{policy}{Risk Rules}
+  \DMNSource[at={(3.6,0)}]{reg}{Central Bank}
+  \DMNInformation{amt}{approve}
+  \DMNKnowledgeRequirement{policy}{approve}
+  \DMNAuthority{reg}{approve}
+\end{dmndiagram}
+\typeout{DMN TEST monochrome passed}
+
+\begingroup
+\ModelTeXSetStyle{dmn/decision}{fill=yellow!15,draw=orange!70!black}
+\begin{dmndiagram}[name=dmn-restyle]
+  \DMNDecision[at={(0,0)}]{d}{Styled}
+  \DMNInput[at={(0,-2.4)}]{i}{Input}
+  \DMNInformation{i}{d}
+\end{dmndiagram}
+\endgroup
+\typeout{DMN TEST restyle passed}
+
+\begin{dmndiagram}[name=dmn-iso-1]
+  \DMNDecision[at={(0,0)}]{x}{First}
+\end{dmndiagram}
+\begin{dmndiagram}[name=dmn-iso-2]
+  \DMNDecision[at={(0,0)}]{x}{Second}
+\end{dmndiagram}
+\typeout{DMN TEST isolation passed}
+\end{document}

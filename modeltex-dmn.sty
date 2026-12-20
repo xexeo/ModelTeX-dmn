@@ -5,72 +5,112 @@
 %% The original source files were:
 %%
 %% modeltex-dmn.dtx  (with options: `package')
+%% modeltex-dmn -- Decision Model and Notation (DRD and decision tables) with TikZ
 %% Copyright (C) 2026 Geraldo Xexéo.
-%% LPPL 1.3c or later. Generated file; edit the dtx instead.
+%% LPPL 1.3c or later. Generated file; edit modeltex-dmn.dtx instead.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-dmn}[2026/12/19 v0.2.0 Decision Model and Notation (DRD and decision tables) with TikZ]
-\RequirePackage{modeltex-base}
+\ProvidesPackage{modeltex-dmn}[2026/12/20 v0.3.0 Decision Model and Notation (DRD and decision tables) with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
 \RequirePackage{array,colortbl}
 \usetikzlibrary{shapes.geometric,shapes.misc,shapes.multipart,arrows.meta,fit,calc,positioning}
 \definecolor{mtdmnaccent}{HTML}{25658F}
 \definecolor{mtdmnsoft}{HTML}{E8F4FB}
+\colorlet{dmn@fill}{white}
+\colorlet{dmn@draw}{black}
+\colorlet{dmn@tblhead}{mtdmnsoft}
+\ModelTeXDeclareDiagramKind{dmn/drd}{\modeltexDefaultRoute{straight}}
 \tikzset{
-  dmn node/.style={draw,thick,align=center,minimum width=28mm,minimum height=11mm,text width=25mm,
-    inner sep=3pt,font=\small,fill=white},
-  dmn color/.style={every node/.append style={draw=mtdmnaccent,fill=mtdmnsoft}},
-  dmn edge/.style={draw,thick},
+  dmn node/.style={draw=dmn@draw,thick,align=center,minimum width=28mm,minimum height=11mm,text width=25mm,
+    inner sep=3pt,font=\small,fill=dmn@fill},
+  dmn color/.style={/utils/exec={\colorlet{dmn@draw}{mtdmnaccent}\colorlet{dmn@fill}{mtdmnsoft}}},
+  dmn edge/.style={draw=dmn@draw,thick},
   dmn decision/.style={dmn node},
   dmn input/.style={dmn node,shape=rounded rectangle,rounded rectangle arc length=180},
   dmn knowledge/.style={dmn node,draw=none,fill=none,
-    path picture={\draw[thick,fill=white] ([xshift=3mm]path picture bounding box.north west)
+    path picture={\draw[thick,draw=dmn@draw,fill=dmn@fill] ([xshift=3mm]path picture bounding box.north west)
       -- (path picture bounding box.north east)
       -- ([yshift=3mm]path picture bounding box.south east)
       -- ([xshift=-3mm]path picture bounding box.south east)
       -- (path picture bounding box.south west)
       -- ([yshift=-3mm]path picture bounding box.north west) -- cycle;}},
   dmn source/.style={dmn node,draw=none,fill=none,
-    path picture={\draw[thick,fill=white] (path picture bounding box.north west)
+    path picture={\draw[thick,draw=dmn@draw,fill=dmn@fill] (path picture bounding box.north west)
       -- (path picture bounding box.north east)
       -- ([yshift=3mm]path picture bounding box.south east)
       .. controls ([xshift=-8mm,yshift=-1.5mm]path picture bounding box.south east)
          and ([xshift=8mm,yshift=7.5mm]path picture bounding box.south west)
       .. ([yshift=3mm]path picture bounding box.south west) -- cycle;}},
-  dmn service/.style={draw,rounded corners=6mm,thick,inner sep=6mm},
+  dmn service/.style={draw=dmn@draw,rounded corners=6mm,thick,inner sep=6mm},
   dmn annotation/.style={font=\small,align=left,text width=30mm,inner sep=4pt,draw=none,
-    path picture={\draw[thick] ([xshift=4mm]path picture bounding box.north west)
+    path picture={\draw[thick,draw=dmn@draw] ([xshift=4mm]path picture bounding box.north west)
       -- (path picture bounding box.north west) -- (path picture bounding box.south west)
       -- ([xshift=4mm]path picture bounding box.south west);}},
   dmn information/.style={dmn edge,-{Triangle[length=2.8mm,width=2.4mm]}},
   dmn knowledge requirement/.style={dmn edge,dashed,-{Straight Barb[length=2.8mm,width=3mm]}},
   dmn authority/.style={dmn edge,dashed,-{Circle[length=2.2mm]}},
-  dmn association/.style={thin,dotted,-}}
-\NewDocumentEnvironment{dmndiagram}{O{}}
-  {\begin{tikzpicture}[#1]\modeltexDefaultRoute{straight}}
-  {\end{tikzpicture}}
-\NewDocumentCommand\DMNDecision{O{} m m}{\modeltexMake{dmn decision}{#1}{#2}{#3}}
-\NewDocumentCommand\DMNInput{O{} m m}{\modeltexMake{dmn input}{#1}{#2}{#3}}
-\NewDocumentCommand\DMNKnowledge{O{} m m}{\modeltexMake{dmn knowledge}{#1}{#2}{#3}}
-\NewDocumentCommand\DMNSource{O{} m m}{\modeltexMake{dmn source}{#1}{#2}{#3}}
-\NewDocumentCommand\DMNAnnotation{O{} m m m}{\modeltexMake{dmn annotation}{#1}{#2}{#3}%
-  \draw[dmn association] (#2.west) -- (#4);}
+  dmn association/.style={draw=dmn@draw,thin,dotted,-}}
+\def\dmn@dname{}\def\dmn@dmono{0}\def\dmn@drest{}
+\pgfqkeys{/dmn/diagram}{
+  name/.store in=\dmn@dname,
+  monochrome/.code={\def\dmn@dmono{1}\colorlet{dmn@fill}{white}\colorlet{dmn@draw}{black}\colorlet{dmn@tblhead}{white}},
+  .unknown/.code={\expandafter\def\expandafter\dmn@drest\expandafter{\dmn@drest,\pgfkeyscurrentname=#1}}}
+\NewDocumentEnvironment{dmndiagram}{O{}}{%
+  \begingroup
+  \def\dmn@dname{}\def\dmn@dmono{0}\def\dmn@drest{}%
+  \pgfqkeys{/dmn/diagram}{#1}%
+  \edef\dmn@mtargs{kind=dmn/drd%
+    \ifx\dmn@dname\@empty\else,name=\dmn@dname\fi
+    \ifnum\dmn@dmono=1 ,monochrome\fi
+    \ifx\dmn@drest\@empty\else\unexpanded\expandafter{\dmn@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\dmn@mtargs]%
+}{\endmodeltexdiagram\endgroup}
+\ModelTeXDefineShapeCommand{\DMNDecision}{dmn/decision}{dmn decision}
+\ModelTeXDefineShapeCommand{\DMNInput}{dmn/input}{dmn input}
+\ModelTeXDefineShapeCommand{\DMNKnowledge}{dmn/knowledge}{dmn knowledge}
+\ModelTeXDefineShapeCommand{\DMNSource}{dmn/source}{dmn source}
+\ModelTeXDefineShapeCommand{\mtdmn@declisted}{dmn/decisionListed}{dmn decision,rectangle split,rectangle split parts=2,rectangle split part align={center,center}}
 \NewDocumentCommand\DMNDecisionListed{O{} m m m}{%
-  \modeltexMake{dmn decision,rectangle split,rectangle split parts=2,rectangle split part align={center,center}}{#1}{#2}{#3\nodepart{two}\footnotesize #4}}
+  \mtdmn@declisted[#1]{#2}{#3\nodepart{two}\footnotesize #4}}
+\ModelTeXDefineShapeCommand{\mtdmn@annot}{dmn/annotation}{dmn annotation}
+\NewDocumentCommand\DMNAnnotation{O{} m m m}{%
+  \mtdmn@annot[#1]{#2}{#3}%
+  \ModelTeXResolveEndpoint\dmn@ep{#4}%
+  \edef\dmn@eps{#2,\dmn@ep}%
+  \expandafter\ModelTeXStageConnection\expandafter{\dmn@eps}{\draw[dmn association] (#2.west) -- (#4);}}
 \pgfqkeys{/dmn/service}{split/.store in=\dmn@frac,.unknown/.code={\edef\dmn@srest{\dmn@srest,\pgfkeyscurrentname=\unexpanded{{#1}}}}}
+\def\dmn@drawservice#1#2#3#4#5{%
+  \node[dmn service,fit=#2,label={[font=\small\bfseries]above:{#3}}#4] (#1) {};
+  \draw[thick,draw=dmn@draw] ($(#1.north west)!#5!(#1.south west)$) -- ($(#1.north east)!#5!(#1.south east)$);}
+\ExplSyntaxOn
+\cs_new_protected:Npn \dmn_stage_service:nnn #1#2#3
+  {
+    \tl_set:Nn \l_tmpa_tl {#2}
+    \regex_replace_all:nnN { \)\s*\( } { , } \l_tmpa_tl
+    \regex_replace_all:nnN { [\(\)\s] } { } \l_tmpa_tl
+    \exp_args:NnV \ModelTeXStageGroup {#1} \l_tmpa_tl {#3}
+  }
+\cs_new_eq:NN \dmn@stage@svc \dmn_stage_service:nnn
+\ExplSyntaxOff
 \NewDocumentCommand\DMNService{O{} m m m}{%
   \begingroup\def\dmn@frac{.35}\def\dmn@srest{}\pgfqkeys{/dmn/service}{#1}%
-  \edef\dmn@do{\noexpand\node[dmn service,fit=#3,label={[font=\noexpand\small\noexpand\bfseries]above:{#4}}\unexpanded\expandafter{\dmn@srest}] (#2) {};}%
-  \dmn@do
-  \draw[thick] ($(#2.north west)!\dmn@frac!(#2.south west)$) -- ($(#2.north east)!\dmn@frac!(#2.south east)$);
-  \endgroup}
-\newcommand\mtdmnlink[5][]{\begingroup\modeltexLabelReset\modeltexLink[style={#2},#1]{#3}{#4}{#5}\endgroup}
-\NewDocumentCommand\DMNInformation{O{} m m}{\mtdmnlink[#1]{dmn information}{#2}{#3}{}}
-\NewDocumentCommand\DMNKnowledgeRequirement{O{} m m}{\mtdmnlink[#1]{dmn knowledge requirement}{#2}{#3}{}}
-\NewDocumentCommand\DMNAuthority{O{} m m}{\mtdmnlink[#1]{dmn authority}{#2}{#3}{}}
-\NewDocumentCommand\DMNAssociation{O{} m m}{\mtdmnlink[#1]{dmn association}{#2}{#3}{}}
+  \xdef\dmn@g@svc{\noexpand\dmn@drawservice{#2}{\unexpanded{#3}}{\unexpanded{#4}}{\unexpanded\expandafter{\dmn@srest}}{\dmn@frac}}%
+  \endgroup
+  \ModelTeXIfCollectingTF
+    {\expandafter\dmn@stage@svc@run\expandafter{\dmn@g@svc}{#2}{#3}}%
+    {\dmn@g@svc}}
+\def\dmn@stage@svc@run#1#2#3{\dmn@stage@svc{#2}{#3}{#1}}
+\ModelTeXDefineConnectorCommand{\mtdmn@info}{dmn/information}{style={dmn information}}
+\ModelTeXDefineConnectorCommand{\mtdmn@kreq}{dmn/knowledgeRequirement}{style={dmn knowledge requirement}}
+\ModelTeXDefineConnectorCommand{\mtdmn@auth}{dmn/authority}{style={dmn authority}}
+\ModelTeXDefineConnectorCommand{\mtdmn@assoc}{dmn/association}{style={dmn association}}
+\NewDocumentCommand\DMNInformation{O{} m m}{\mtdmn@info[#1]{#2}{#3}{}}
+\NewDocumentCommand\DMNKnowledgeRequirement{O{} m m}{\mtdmn@kreq[#1]{#2}{#3}{}}
+\NewDocumentCommand\DMNAuthority{O{} m m}{\mtdmn@auth[#1]{#2}{#3}{}}
+\NewDocumentCommand\DMNAssociation{O{} m m}{\mtdmn@assoc[#1]{#2}{#3}{}}
 \NewDocumentCommand\DMNTable{o m m m m}{%
   \begingroup\IfValueT{#1}{\noindent\textbf{#1}\par\nobreak\smallskip}%
   \begin{tabular}{|>{\centering\arraybackslash}p{7mm}|#3|}\hline
-    \rowcolor{mtdmnsoft}\textbf{#2} & #4\\\hline\hline
+    \rowcolor{dmn@tblhead}\textbf{#2} & #4\\\hline\hline
     #5
   \end{tabular}\endgroup}
 \NewDocumentCommand\DMNRule{m m}{#1 & #2\\\hline}

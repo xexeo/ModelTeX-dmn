@@ -1,0 +1,15 @@
+\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{modeltex-dmn}
+\begin{document}
+\begin{dmndiagram}[monochrome]
+  \DMNDecision[at={(0,0)}]{approve}{Approve Loan}
+  \DMNInput[at={(-3.4,-2.4)}]{amt}{Amount}
+  \DMNKnowledge[at={(0,-2.4)}]{policy}{Risk Rules}
+  \DMNSource[at={(3.6,0)}]{reg}{Central Bank}
+  \DMNInformation{amt}{approve}
+  \DMNKnowledgeRequirement{policy}{approve}
+  \DMNAuthority{reg}{approve}
+\end{dmndiagram}
+\end{document}

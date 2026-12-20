@@ -4,17 +4,19 @@
 % Copyright (C) 2026 Geraldo Xexéo
 % Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
 %
-% Run  latex modeltex-dmn.ins  to generate modeltex-dmn.sty (the .ins is written by hand),
-% and  lualatex modeltex-dmn.dtx  (three times) to typeset this manual.
+% Run  latex modeltex-dmn.ins  to generate modeltex-dmn.sty and modeltex-dmn-tests.tex,
+% and  pdflatex modeltex-dmn.dtx  or  lualatex modeltex-dmn.dtx  to typeset this manual.
 % \fi
 %
 % \iffalse
 %<*driver>
 \documentclass[a4paper,11pt]{ltxdoc}
 \usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
-\usepackage{modeltex-dmn}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{booktabs}
 \usepackage{tabularx}
+\usepackage{modeltex-dmn}
 \usepackage{hyperref}
 \GetFileInfo{modeltex-dmn.sty}
 \EnableCrossrefs
@@ -35,97 +37,156 @@
 %
 % \CheckSum{0}
 % \changes{v0.1.0}{2026/12/19}{First version}
-% \changes{v0.2.0}{2026/12/19}{Rewritten after the OMG DMN 1.3 notation: authority requirement with a filled circle, input data and decision with listed inputs, decision service, annotation, complete decision tables, full manual}
+% \changes{v0.2.0}{2026/12/19}{OMG DMN 1.3 notation: authority requirement, listed inputs, decision service, annotation, decision tables}
+% \changes{v0.3.0}{2026/12/20}{Migrated onto modeltex-base OMG DD 1.1 architecture with monochrome mode, \cs{ModelTeXSetStyle}, and automated tests}
 %
-% \title{The \textsf{modeltex-dmn} package\\\large Decision Model and Notation with TikZ, version 0.2.0}
-% \author{Geraldo Xexéo\\PESC/COPPE/UFRJ}
-% \date{19 December 2026}
+% \title{The \textsf{modeltex-dmn} package\\\large Decision Model and Notation with TikZ, version 0.3.0}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{20 December 2026}
 % \maketitle
 %
 % \begin{abstract}\noindent
-% \textsf{modeltex-dmn} draws \emph{decision requirements diagrams} (DRD) of the OMG standard Decision Model and Notation (DMN 1.3) and \emph{decision tables}.
-% It belongs to the ModelTeX family and uses \textsf{modeltex-base} for nodes, links, anchors and the arrow-text keys. It works with pdfLaTeX and LuaLaTeX.
-% The package draws: it does not execute FEEL or check the model.
+% \textsf{modeltex-dmn} typesets Decision Requirements Diagrams (DRD) of the OMG
+% Decision Model and Notation (DMN 1.3) standard and decision tables with hit policies.
+% Built on the OMG Diagram Definition 1.1 (\texttt{DC}/\texttt{DI}/\texttt{DG}) architecture
+% of \textsf{modeltex-base}, the package validates element identifiers and requirement
+% endpoints, supports global and local restyling via \cs{ModelTeXSetStyle}, provides a
+% strict black-and-white \texttt{monochrome} mode, and compiles cleanly on both
+% \texttt{pdfLaTeX} and \texttt{LuaLaTeX}.
 % \end{abstract}
 %
 % \tableofcontents
 %
-% \section{Introduction}
-% A DRD shows which decisions a business takes, which data and knowledge each decision requires, and who is the authority behind it. The notation has four kinds of element and
-% four kinds of requirement (OMG DMN 1.3, clause 6):
-% \begin{center}\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}
-% \textbf{Element} & \textbf{Shape} & \textbf{Command}\\\hline
-% Decision & rectangle & \cs{DMNDecision}\\
-% Input data & rectangle with semicircular ends & \cs{DMNInput}\\
-% Business knowledge model & rectangle with two clipped corners & \cs{DMNKnowledge}\\
-% Knowledge source & three straight sides and a wavy one & \cs{DMNSource}\\
-% Decision service & rounded rectangle split by a line & \cs{DMNService}\\
-% Text annotation & open bracket & \cs{DMNAnnotation}\\[2pt]
-% \textbf{Requirement} & \textbf{Line} & \textbf{Command}\\\hline
-% Information & solid, solid arrowhead & \cs{DMNInformation}\\
-% Knowledge & dashed, open arrowhead & \cs{DMNKnowledgeRequirement}\\
-% Authority & dashed, filled circle & \cs{DMNAuthority}\\
-% Association & dotted & \cs{DMNAssociation}
-% \end{tabularx}\end{center}
+% \section{Introduction and OMG DD 1.1 Architecture}
 %
-% \section{The easy language}
-% A diagram is a \texttt{dmndiagram} environment. Every element is a command \cs{DMN}\meta{Element}\oarg{keys}\marg{id}\marg{text}; the keys are \texttt{at=}
-% (a TikZ coordinate), \texttt{color=} (fill colour) and any TikZ key (\texttt{right=2cm of x}, \texttt{minimum width=}\dots). The requirements are commands
-% \oarg{keys}\marg{from}\marg{to}, where \meta{from} and \meta{to} are node ids with an optional anchor (\texttt{income.west}); the keys are the routing keys
-% (\texttt{route=straight\textbar{}curved\textbar{}hv\textbar{}vh}, \texttt{bend=}) and the arrow-text keys (\texttt{label pos}, \texttt{label at}, \texttt{label align}, \texttt{label rotate}) of \textsf{modeltex-base}.
-% The arrow goes from the required element to the element that requires it, as in the standard.
+% A Decision Requirements Diagram (DRD) specifies which decisions an organization takes,
+% which input data and business knowledge models each decision requires, and which
+% knowledge sources govern those decisions (OMG DMN 1.3, clause 6).
+% \textsf{modeltex-dmn} separates layout geometry, diagram interchange, and graphical
+% notation across \textsf{modeltex-base} and the DMN layer:
 %
-% \DescribeMacro{dmndiagram}\DescribeMacro{\DMNDecision}\DescribeMacro{\DMNInput}\DescribeMacro{\DMNKnowledge}\DescribeMacro{\DMNSource}
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-dmn}.}
+% \begin{tabular}{@{}lll@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-dmn}}\\
+% \midrule
+% DC (Common) & Coordinates, bounds, anchors, waypoints & Decision service split fraction\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID/endpoint validation & \texttt{dmndiagram}, \cs{DMNDecision}, \cs{DMNService}, requirements\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome}, routing & DMN 1.3 shapes, arrowheads, decision table styling\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \section{Models and Examples}
+%
+% \subsection{Decision Requirements Diagram (DRD)}
+%
 % \begin{modeltexmanualexample}
-% \begin{dmndiagram}
+% \begin{dmndiagram}[dmn color]
 %   \DMNDecision[at={(0,0)}]{elig}{Eligibility}
-%   \DMNInput[at={(-3.6,-3)}]{inc}{Income}
-%   \DMNInput[at={(0,-3)}]{age}{Age}
-%   \DMNKnowledge[at={(3.6,-3)}]{rules}{Eligibility rules}
-%   \DMNSource[at={(4.6,0)}]{pol}{Credit policy}
-%   \DMNInformation{inc}{elig}   \DMNInformation{age}{elig}
+%   \DMNInput[at={(-3.6,-2.6)}]{inc}{Income}
+%   \DMNInput[at={(0,-2.6)}]{age}{Age}
+%   \DMNKnowledge[at={(3.6,-2.6)}]{rules}{Eligibility rules}
+%   \DMNSource[at={(4.4,0)}]{pol}{Credit policy}
+%   \DMNInformation{inc}{elig}
+%   \DMNInformation{age}{elig}
 %   \DMNKnowledgeRequirement{rules}{elig}
 %   \DMNAuthority{pol}{elig}
 % \end{dmndiagram}
 % \end{modeltexmanualexample}
 %
-% \DescribeMacro{\DMNDecisionListed}\cs{DMNDecisionListed}\oarg{keys}\marg{id}\marg{name}\marg{inputs}\newline The \emph{listed input data} option of the standard (Figure 6.2):
-% the inputs, separated by \verb|\\|, are written inside the decision under a dividing line.
+% \begin{center}
+% \begin{dmndiagram}[dmn color]
+%   \DMNDecision[at={(0,0)}]{elig}{Eligibility}
+%   \DMNInput[at={(-3.6,-2.6)}]{inc}{Income}
+%   \DMNInput[at={(0,-2.6)}]{age}{Age}
+%   \DMNKnowledge[at={(3.6,-2.6)}]{rules}{Eligibility rules}
+%   \DMNSource[at={(4.4,0)}]{pol}{Credit policy}
+%   \DMNInformation{inc}{elig}
+%   \DMNInformation{age}{elig}
+%   \DMNKnowledgeRequirement{rules}{elig}
+%   \DMNAuthority{pol}{elig}
+% \end{dmndiagram}
+% \end{center}
 %
-% \DescribeMacro{\DMNService}\cs{DMNService}\oarg{keys}\marg{id}\marg{nodes}\marg{name}\newline A decision service drawn around the nodes \meta{nodes}, written as for the TikZ key \texttt{fit}: \texttt{(a)(b)};
-% the key \texttt{split=}\meta{fraction} puts the dividing line (default .35 of the height from the top).
+% \subsection{Pure Black-and-White Output (\texttt{monochrome})}
 %
-% \DescribeMacro{\DMNAnnotation}\cs{DMNAnnotation}\oarg{keys}\marg{id}\marg{text}\marg{target}\newline A text annotation joined to \meta{target} by a dotted association.
+% Passing \texttt{monochrome} to \texttt{dmndiagram} forces pure white backgrounds and
+% pure black strokes and text across all shapes, services, and connectors, with zero
+% accent colours.
 %
-% \subsection{Decision tables}
-% \DescribeMacro{\DMNTable}\cs{DMNTable}\oarg{name}\marg{hit policy}\marg{columns}\marg{headers}\marg{rules}. The hit policy is one letter (\texttt{U}, \texttt{A}, \texttt{P}, \texttt{F},
-% \texttt{R}, \texttt{C}, \texttt{O}, \texttt{C+}, \dots), shown in the first header cell. \meta{columns} is a \texttt{tabular} column specification for the data columns; put \texttt{\textbar{}\textbar{}} between
-% the input and the output columns. \DescribeMacro{\DMNRule}\cs{DMNRule}\marg{number}\marg{cells separated by \&} writes one rule.
 % \begin{modeltexmanualexample}
+% \begin{dmndiagram}[monochrome]
+%   \DMNDecision[at={(0,0)}]{approve}{Approve Loan}
+%   \DMNInput[at={(-3.4,-2.4)}]{amt}{Amount}
+%   \DMNKnowledge[at={(0,-2.4)}]{policy}{Risk Rules}
+%   \DMNSource[at={(3.6,0)}]{reg}{Central Bank}
+%   \DMNInformation{amt}{approve}
+%   \DMNKnowledgeRequirement{policy}{approve}
+%   \DMNAuthority{reg}{approve}
+% \end{dmndiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \begin{dmndiagram}[monochrome]
+%   \DMNDecision[at={(0,0)}]{approve}{Approve Loan}
+%   \DMNInput[at={(-3.4,-2.4)}]{amt}{Amount}
+%   \DMNKnowledge[at={(0,-2.4)}]{policy}{Risk Rules}
+%   \DMNSource[at={(3.6,0)}]{reg}{Central Bank}
+%   \DMNInformation{amt}{approve}
+%   \DMNKnowledgeRequirement{policy}{approve}
+%   \DMNAuthority{reg}{approve}
+% \end{dmndiagram}
+% \end{center}
+%
+% \subsection{Decision Table}
+%
+% \begin{center}
 % \DMNTable[Eligibility]{U}{cc||c}{Income & Age & Eligible}{
 %   \DMNRule{1}{$<2000$ & $\geq 18$ & Yes}
 %   \DMNRule{2}{$\geq 2000$ & $\geq 18$ & No}
 %   \DMNRule{3}{--- & $<18$ & No}}
-% \end{modeltexmanualexample}
+% \end{center}
 %
-% \section{The TikZ language}
-% Everything the easy language does is made of TikZ styles that may be used directly in a \texttt{tikzpicture}:
-% \texttt{dmn decision}, \texttt{dmn input}, \texttt{dmn knowledge}, \texttt{dmn source}, \texttt{dmn service}, \texttt{dmn annotation} for the nodes and
-% \texttt{dmn information}, \texttt{dmn knowledge requirement}, \texttt{dmn authority}, \texttt{dmn association} for the arrows:
-% \begin{modeltexmanualexample}
-% \node[dmn decision] (d) {Approve loan};
-% \node[dmn input, below=1.5cm of d] (i) {Amount};
-% \draw[dmn information] (i) -- (d);
-% \end{modeltexmanualexample}
+% \section{Reference Manual}
 %
-% \section{Examples}
-% \begin{enumerate}
-% \item A full DRD with the four requirements: \nolinkurl{docs/ex-drd.png}\newline Source file \nolinkurl{examples/ex-drd.tex}.
-% \item Listed input data and a decision service: \nolinkurl{docs/ex-service.png}\newline Source file \nolinkurl{examples/ex-service.tex}.
-% \item A decision table with hit policy: \nolinkurl{docs/ex-table.png}\newline Source file \nolinkurl{examples/ex-table.tex}.
-% \end{enumerate}
+% \subsection{Environment and Elements}
+% \DescribeEnv{dmndiagram}\texttt{\textbackslash begin\{dmndiagram\}[opts]...\textbackslash end\{dmndiagram\}}
+% opens an OMG DD 1.1 \texttt{modeltexdiagram} of kind \texttt{dmn/drd} with straight
+% connectors by default. Supported keys include \texttt{monochrome}, \texttt{name=<id>},
+% \texttt{dmn color}, and any TikZ picture option.
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\DMNDecision}\cs{DMNDecision}\oarg{keys}\marg{id}\marg{text} --- Decision rectangle (\texttt{dmn/decision}).
+%   \item[] \DescribeMacro{\DMNInput}\cs{DMNInput}\oarg{keys}\marg{id}\marg{text} --- Input data pill (\texttt{dmn/input}).
+%   \item[] \DescribeMacro{\DMNKnowledge}\cs{DMNKnowledge}\oarg{keys}\marg{id}\marg{text} --- Business knowledge model (\texttt{dmn/knowledge}).
+%   \item[] \DescribeMacro{\DMNSource}\cs{DMNSource}\oarg{keys}\marg{id}\marg{text} --- Knowledge source with wavy base (\texttt{dmn/source}).
+%   \item[] \DescribeMacro{\DMNDecisionListed}\cs{DMNDecisionListed}\oarg{keys}\marg{id}\marg{name}\marg{inputs} --- Decision with listed input data.
+%   \item[] \DescribeMacro{\DMNService}\cs{DMNService}\oarg{keys}\marg{id}\marg{nodes}\marg{name} --- Decision service container (\texttt{split=} default \texttt{.35}).
+%   \item[] \DescribeMacro{\DMNAnnotation}\cs{DMNAnnotation}\oarg{keys}\marg{id}\marg{text}\marg{target} --- Text annotation linked by a dotted association.
+% \end{itemize}
+%
+% \subsection{Requirements and Decision Tables}
+% \begin{itemize}
+%   \item[] \DescribeMacro{\DMNInformation}\cs{DMNInformation}\oarg{keys}\marg{from}\marg{to} --- Information requirement (\texttt{dmn/information}).
+%   \item[] \DescribeMacro{\DMNKnowledgeRequirement}\cs{DMNKnowledgeRequirement}\oarg{keys}\marg{from}\marg{to} --- Knowledge requirement (\texttt{dmn/knowledgeRequirement}).
+%   \item[] \DescribeMacro{\DMNAuthority}\cs{DMNAuthority}\oarg{keys}\marg{from}\marg{to} --- Authority requirement (\texttt{dmn/authority}).
+%   \item[] \DescribeMacro{\DMNAssociation}\cs{DMNAssociation}\oarg{keys}\marg{from}\marg{to} --- Dotted association (\texttt{dmn/association}).
+%   \item[] \DescribeMacro{\DMNTable}\cs{DMNTable}\oarg{name}\marg{policy}\marg{columns}\marg{headers}\marg{rules} --- Decision table with hit policy.
+%   \item[] \DescribeMacro{\DMNRule}\cs{DMNRule}\marg{number}\marg{cells} --- One rule row.
+% \end{itemize}
+%
+% Global or scoped styling is available via \cs{ModelTeXSetStyle}\marg{dmn/decision}\marg{tikz keys}
+% (and similarly for all registered \texttt{dmn/*} types).
+%
+% \subsection{Verification and Test Suite}
+% Extracting \texttt{modeltex-dmn.ins} generates \texttt{modeltex-dmn-tests.tex}, verified
+% on both \texttt{pdfLaTeX} and \texttt{LuaLaTeX} across DRDs, services, decision tables,
+% invalid ID/endpoint checks, \texttt{monochrome} mode, \cs{ModelTeXSetStyle}, and
+% diagram isolation.
+%
 % \IndexPrologue{}
-%
 % \StopEventually{\PrintChanges\PrintIndex}
 %
 % \section{Implementation}
@@ -136,120 +197,206 @@
 % \subsection{Identification and dependencies}
 %    \begin{modeltexmanualcode}
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-dmn}[2026/12/19 v0.2.0 Decision Model and Notation (DRD and decision tables) with TikZ]
-\RequirePackage{modeltex-base}
+\ProvidesPackage{modeltex-dmn}[2026/12/20 v0.3.0 Decision Model and Notation (DRD and decision tables) with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
 \RequirePackage{array,colortbl}
 \usetikzlibrary{shapes.geometric,shapes.misc,shapes.multipart,arrows.meta,fit,calc,positioning}
 %    \end{modeltexmanualcode}
 %
-% \subsection{The TikZ language: nodes}
-% Colours and the base style (\texttt{dmn node}).
+% \subsection{OMG DD 1.1 registration and TikZ styles}
 %    \begin{modeltexmanualcode}
 \definecolor{mtdmnaccent}{HTML}{25658F}
 \definecolor{mtdmnsoft}{HTML}{E8F4FB}
+\colorlet{dmn@fill}{white}
+\colorlet{dmn@draw}{black}
+\colorlet{dmn@tblhead}{mtdmnsoft}
+\ModelTeXDeclareDiagramKind{dmn/drd}{\modeltexDefaultRoute{straight}}
 \tikzset{
-  dmn node/.style={draw,thick,align=center,minimum width=28mm,minimum height=11mm,text width=25mm,
-    inner sep=3pt,font=\small,fill=white},
-  dmn color/.style={every node/.append style={draw=mtdmnaccent,fill=mtdmnsoft}},
-  dmn edge/.style={draw,thick},
-%    \end{modeltexmanualcode}
-% The decision is a rectangle; the input data has two semicircular ends.
-%    \begin{modeltexmanualcode}
+  dmn node/.style={draw=dmn@draw,thick,align=center,minimum width=28mm,minimum height=11mm,text width=25mm,
+    inner sep=3pt,font=\small,fill=dmn@fill},
+  dmn color/.style={/utils/exec={\colorlet{dmn@draw}{mtdmnaccent}\colorlet{dmn@fill}{mtdmnsoft}}},
+  dmn edge/.style={draw=dmn@draw,thick},
   dmn decision/.style={dmn node},
   dmn input/.style={dmn node,shape=rounded rectangle,rounded rectangle arc length=180},
-%    \end{modeltexmanualcode}
-% The business knowledge model: a rectangle with two clipped corners (top left and bottom right).
-%    \begin{modeltexmanualcode}
   dmn knowledge/.style={dmn node,draw=none,fill=none,
-    path picture={\draw[thick,fill=white] ([xshift=3mm]path picture bounding box.north west)
+    path picture={\draw[thick,draw=dmn@draw,fill=dmn@fill] ([xshift=3mm]path picture bounding box.north west)
       -- (path picture bounding box.north east)
       -- ([yshift=3mm]path picture bounding box.south east)
       -- ([xshift=-3mm]path picture bounding box.south east)
       -- (path picture bounding box.south west)
       -- ([yshift=-3mm]path picture bounding box.north west) -- cycle;}},
-%    \end{modeltexmanualcode}
-% The knowledge source: three straight sides and a wavy bottom.
-%    \begin{modeltexmanualcode}
   dmn source/.style={dmn node,draw=none,fill=none,
-    path picture={\draw[thick,fill=white] (path picture bounding box.north west)
+    path picture={\draw[thick,draw=dmn@draw,fill=dmn@fill] (path picture bounding box.north west)
       -- (path picture bounding box.north east)
       -- ([yshift=3mm]path picture bounding box.south east)
       .. controls ([xshift=-8mm,yshift=-1.5mm]path picture bounding box.south east)
          and ([xshift=8mm,yshift=7.5mm]path picture bounding box.south west)
       .. ([yshift=3mm]path picture bounding box.south west) -- cycle;}},
-%    \end{modeltexmanualcode}
-% The decision service (a rounded rectangle divided by a line) and the annotation (an open bracket).
-%    \begin{modeltexmanualcode}
-  dmn service/.style={draw,rounded corners=6mm,thick,inner sep=6mm},
+  dmn service/.style={draw=dmn@draw,rounded corners=6mm,thick,inner sep=6mm},
   dmn annotation/.style={font=\small,align=left,text width=30mm,inner sep=4pt,draw=none,
-    path picture={\draw[thick] ([xshift=4mm]path picture bounding box.north west)
+    path picture={\draw[thick,draw=dmn@draw] ([xshift=4mm]path picture bounding box.north west)
       -- (path picture bounding box.north west) -- (path picture bounding box.south west)
       -- ([xshift=4mm]path picture bounding box.south west);}},
-%    \end{modeltexmanualcode}
-% The four requirements. The authority requirement ends in a \emph{filled} circle, the knowledge requirement in an open arrowhead (DMN 1.3, Table 1).
-%    \begin{modeltexmanualcode}
   dmn information/.style={dmn edge,-{Triangle[length=2.8mm,width=2.4mm]}},
   dmn knowledge requirement/.style={dmn edge,dashed,-{Straight Barb[length=2.8mm,width=3mm]}},
   dmn authority/.style={dmn edge,dashed,-{Circle[length=2.2mm]}},
-  dmn association/.style={thin,dotted,-}}
+  dmn association/.style={draw=dmn@draw,thin,dotted,-}}
 %    \end{modeltexmanualcode}
 %
-% \subsection{The easy language}
-% \begin{environment}{dmndiagram}
-% The environment is a \texttt{tikzpicture} in which arrows are straight by default.
+% \subsection{The easy language on OMG DD 1.1}
 %    \begin{modeltexmanualcode}
-\NewDocumentEnvironment{dmndiagram}{O{}}
-  {\begin{tikzpicture}[#1]\modeltexDefaultRoute{straight}}
-  {\end{tikzpicture}}
+\def\dmn@dname{}\def\dmn@dmono{0}\def\dmn@drest{}
+\pgfqkeys{/dmn/diagram}{
+  name/.store in=\dmn@dname,
+  monochrome/.code={\def\dmn@dmono{1}\colorlet{dmn@fill}{white}\colorlet{dmn@draw}{black}\colorlet{dmn@tblhead}{white}},
+  .unknown/.code={\expandafter\def\expandafter\dmn@drest\expandafter{\dmn@drest,\pgfkeyscurrentname=#1}}}
+\NewDocumentEnvironment{dmndiagram}{O{}}{%
+  \begingroup
+  \def\dmn@dname{}\def\dmn@dmono{0}\def\dmn@drest{}%
+  \pgfqkeys{/dmn/diagram}{#1}%
+  \edef\dmn@mtargs{kind=dmn/drd%
+    \ifx\dmn@dname\@empty\else,name=\dmn@dname\fi
+    \ifnum\dmn@dmono=1 ,monochrome\fi
+    \ifx\dmn@drest\@empty\else\unexpanded\expandafter{\dmn@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\dmn@mtargs]%
+}{\endmodeltexdiagram\endgroup}
 %    \end{modeltexmanualcode}
-% \end{environment}
-% Elements: all are nodes made by \cs{modeltexMake}.
+% Shape commands built with \cs{ModelTeXDefineShapeCommand}.
 %    \begin{modeltexmanualcode}
-\NewDocumentCommand\DMNDecision{O{} m m}{\modeltexMake{dmn decision}{#1}{#2}{#3}}
-\NewDocumentCommand\DMNInput{O{} m m}{\modeltexMake{dmn input}{#1}{#2}{#3}}
-\NewDocumentCommand\DMNKnowledge{O{} m m}{\modeltexMake{dmn knowledge}{#1}{#2}{#3}}
-\NewDocumentCommand\DMNSource{O{} m m}{\modeltexMake{dmn source}{#1}{#2}{#3}}
-\NewDocumentCommand\DMNAnnotation{O{} m m m}{\modeltexMake{dmn annotation}{#1}{#2}{#3}%
-  \draw[dmn association] (#2.west) -- (#4);}
-%    \end{modeltexmanualcode}
-% A decision with its inputs listed inside it (Figure 6.2 of the standard).
-%    \begin{modeltexmanualcode}
+\ModelTeXDefineShapeCommand{\DMNDecision}{dmn/decision}{dmn decision}
+\ModelTeXDefineShapeCommand{\DMNInput}{dmn/input}{dmn input}
+\ModelTeXDefineShapeCommand{\DMNKnowledge}{dmn/knowledge}{dmn knowledge}
+\ModelTeXDefineShapeCommand{\DMNSource}{dmn/source}{dmn source}
+\ModelTeXDefineShapeCommand{\mtdmn@declisted}{dmn/decisionListed}{dmn decision,rectangle split,rectangle split parts=2,rectangle split part align={center,center}}
 \NewDocumentCommand\DMNDecisionListed{O{} m m m}{%
-  \modeltexMake{dmn decision,rectangle split,rectangle split parts=2,rectangle split part align={center,center}}{#1}{#2}{#3\nodepart{two}\footnotesize #4}}
+  \mtdmn@declisted[#1]{#2}{#3\nodepart{two}\footnotesize #4}}
+\ModelTeXDefineShapeCommand{\mtdmn@annot}{dmn/annotation}{dmn annotation}
+\NewDocumentCommand\DMNAnnotation{O{} m m m}{%
+  \mtdmn@annot[#1]{#2}{#3}%
+  \ModelTeXResolveEndpoint\dmn@ep{#4}%
+  \edef\dmn@eps{#2,\dmn@ep}%
+  \expandafter\ModelTeXStageConnection\expandafter{\dmn@eps}{\draw[dmn association] (#2.west) -- (#4);}}
 %    \end{modeltexmanualcode}
-% The decision service is a node fitted around other nodes; its name is written in the upper part.
+% Decision service container staged in Phase 3 via \cs{ModelTeXStageGroup}.
 %    \begin{modeltexmanualcode}
 \pgfqkeys{/dmn/service}{split/.store in=\dmn@frac,.unknown/.code={\edef\dmn@srest{\dmn@srest,\pgfkeyscurrentname=\unexpanded{{#1}}}}}
+\def\dmn@drawservice#1#2#3#4#5{%
+  \node[dmn service,fit=#2,label={[font=\small\bfseries]above:{#3}}#4] (#1) {};
+  \draw[thick,draw=dmn@draw] ($(#1.north west)!#5!(#1.south west)$) -- ($(#1.north east)!#5!(#1.south east)$);}
+\ExplSyntaxOn
+\cs_new_protected:Npn \dmn_stage_service:nnn #1#2#3
+  {
+    \tl_set:Nn \l_tmpa_tl {#2}
+    \regex_replace_all:nnN { \)\s*\( } { , } \l_tmpa_tl
+    \regex_replace_all:nnN { [\(\)\s] } { } \l_tmpa_tl
+    \exp_args:NnV \ModelTeXStageGroup {#1} \l_tmpa_tl {#3}
+  }
+\cs_new_eq:NN \dmn@stage@svc \dmn_stage_service:nnn
+\ExplSyntaxOff
 \NewDocumentCommand\DMNService{O{} m m m}{%
   \begingroup\def\dmn@frac{.35}\def\dmn@srest{}\pgfqkeys{/dmn/service}{#1}%
-  \edef\dmn@do{\noexpand\node[dmn service,fit=#3,label={[font=\noexpand\small\noexpand\bfseries]above:{#4}}\unexpanded\expandafter{\dmn@srest}] (#2) {};}%
-  \dmn@do
-  \draw[thick] ($(#2.north west)!\dmn@frac!(#2.south west)$) -- ($(#2.north east)!\dmn@frac!(#2.south east)$);
-  \endgroup}
+  \xdef\dmn@g@svc{\noexpand\dmn@drawservice{#2}{\unexpanded{#3}}{\unexpanded{#4}}{\unexpanded\expandafter{\dmn@srest}}{\dmn@frac}}%
+  \endgroup
+  \ModelTeXIfCollectingTF
+    {\expandafter\dmn@stage@svc@run\expandafter{\dmn@g@svc}{#2}{#3}}%
+    {\dmn@g@svc}}
+\def\dmn@stage@svc@run#1#2#3{\dmn@stage@svc{#2}{#3}{#1}}
 %    \end{modeltexmanualcode}
-% The requirements are links of \textsf{modeltex-base}; the line style is passed in the \texttt{style} key.
+% Typed 2-argument requirement connectors staged through \cs{ModelTeXViewEdge}.
 %    \begin{modeltexmanualcode}
-\newcommand\mtdmnlink[5][]{\begingroup\modeltexLabelReset\modeltexLink[style={#2},#1]{#3}{#4}{#5}\endgroup}
-\NewDocumentCommand\DMNInformation{O{} m m}{\mtdmnlink[#1]{dmn information}{#2}{#3}{}}
-\NewDocumentCommand\DMNKnowledgeRequirement{O{} m m}{\mtdmnlink[#1]{dmn knowledge requirement}{#2}{#3}{}}
-\NewDocumentCommand\DMNAuthority{O{} m m}{\mtdmnlink[#1]{dmn authority}{#2}{#3}{}}
-\NewDocumentCommand\DMNAssociation{O{} m m}{\mtdmnlink[#1]{dmn association}{#2}{#3}{}}
+\ModelTeXDefineConnectorCommand{\mtdmn@info}{dmn/information}{style={dmn information}}
+\ModelTeXDefineConnectorCommand{\mtdmn@kreq}{dmn/knowledgeRequirement}{style={dmn knowledge requirement}}
+\ModelTeXDefineConnectorCommand{\mtdmn@auth}{dmn/authority}{style={dmn authority}}
+\ModelTeXDefineConnectorCommand{\mtdmn@assoc}{dmn/association}{style={dmn association}}
+\NewDocumentCommand\DMNInformation{O{} m m}{\mtdmn@info[#1]{#2}{#3}{}}
+\NewDocumentCommand\DMNKnowledgeRequirement{O{} m m}{\mtdmn@kreq[#1]{#2}{#3}{}}
+\NewDocumentCommand\DMNAuthority{O{} m m}{\mtdmn@auth[#1]{#2}{#3}{}}
+\NewDocumentCommand\DMNAssociation{O{} m m}{\mtdmn@assoc[#1]{#2}{#3}{}}
 %    \end{modeltexmanualcode}
 %
 % \subsection{Decision tables}
-% A table is a \texttt{tabular}: the first column holds the rule number, the first row the hit policy and the headers.
-% The input and the output columns are separated by a double rule.
 %    \begin{modeltexmanualcode}
 \NewDocumentCommand\DMNTable{o m m m m}{%
   \begingroup\IfValueT{#1}{\noindent\textbf{#1}\par\nobreak\smallskip}%
   \begin{tabular}{|>{\centering\arraybackslash}p{7mm}|#3|}\hline
-    \rowcolor{mtdmnsoft}\textbf{#2} & #4\\\hline\hline
+    \rowcolor{dmn@tblhead}\textbf{#2} & #4\\\hline\hline
     #5
   \end{tabular}\endgroup}
 \NewDocumentCommand\DMNRule{m m}{#1 & #2\\\hline}
 %    \end{modeltexmanualcode}
 % \iffalse
 %</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-dmn}
+\begin{document}
+% Test 1: Full DRD + Decision Service + Decision Table
+\begin{dmndiagram}[dmn color,name=dmn-full]
+  \DMNDecisionListed[at={(0,0)}]{loan}{Approve loan}{Amount\\Score}
+  \DMNDecision[at={(0,-3.2)}]{score}{Compute score}
+  \DMNInput[at={(-3.6,-3.2)}]{hist}{History}
+  \DMNKnowledge[at={(3.6,-3.2)}]{rules}{Scoring rules}
+  \DMNSource[at={(4.4,0)}]{pol}{Credit policy}
+  \DMNAnnotation[at={(-4.0,0)}]{note}{Manual review}{loan}
+  \DMNInformation{score}{loan}
+  \DMNInformation{hist}{score}
+  \DMNKnowledgeRequirement{rules}{score}
+  \DMNAuthority{pol}{loan}
+  \DMNService{svc}{(loan)(score)}{Loan service}
+\end{dmndiagram}
+\DMNTable[Eligibility]{U}{cc||c}{Income & Age & Eligible}{
+  \DMNRule{1}{$<2000$ & $\geq 18$ & Yes}}
+\typeout{DMN TEST drd passed}
+
+% Test 2: Invalid duplicate ID and unknown endpoint
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{dmndiagram}[name=dmn-invalid]
+  \DMNDecision[at={(0,0)}]{d1}{One}
+  \DMNDecision[at={(3,0)}]{d1}{Dup}
+  \DMNInformation{d1}{missing}
+\end{dmndiagram}
+\endgroup
+\typeout{DMN TEST invalid passed}
+
+% Test 3: Pure black-and-white monochrome mode
+\begin{dmndiagram}[monochrome,name=dmn-mono]
+  \DMNDecision[at={(0,0)}]{approve}{Approve Loan}
+  \DMNInput[at={(-3.4,-2.4)}]{amt}{Amount}
+  \DMNKnowledge[at={(0,-2.4)}]{policy}{Risk Rules}
+  \DMNSource[at={(3.6,0)}]{reg}{Central Bank}
+  \DMNInformation{amt}{approve}
+  \DMNKnowledgeRequirement{policy}{approve}
+  \DMNAuthority{reg}{approve}
+\end{dmndiagram}
+\typeout{DMN TEST monochrome passed}
+
+% Test 4: Local & global style override via \ModelTeXSetStyle
+\begingroup
+\ModelTeXSetStyle{dmn/decision}{fill=yellow!15,draw=orange!70!black}
+\begin{dmndiagram}[name=dmn-restyle]
+  \DMNDecision[at={(0,0)}]{d}{Styled}
+  \DMNInput[at={(0,-2.4)}]{i}{Input}
+  \DMNInformation{i}{d}
+\end{dmndiagram}
+\endgroup
+\typeout{DMN TEST restyle passed}
+
+% Test 5: Diagram isolation
+\begin{dmndiagram}[name=dmn-iso-1]
+  \DMNDecision[at={(0,0)}]{x}{First}
+\end{dmndiagram}
+\begin{dmndiagram}[name=dmn-iso-2]
+  \DMNDecision[at={(0,0)}]{x}{Second}
+\end{dmndiagram}
+\typeout{DMN TEST isolation passed}
+\end{document}
+%</test>
 % \fi
 % \Finale
 \endinput

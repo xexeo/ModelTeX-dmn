@@ -42,6 +42,16 @@
   \DMNRule{2}{$\geq 2000$ &amp; $\geq 18$ &amp; No}
   \DMNRule{3}{--- &amp; $&lt;18$ &amp; No}}</code></pre>
 <div class="fig"><img src="ex-table.png" alt="Decision table"></div>
+<h3>Pure black-and-white (<code>monochrome</code>)</h3><pre><code>\begin{dmndiagram}[monochrome]
+  \DMNDecision[at={(0,0)}]{approve}{Approve Loan}
+  \DMNInput[at={(-3.4,-2.4)}]{amt}{Amount}
+  \DMNKnowledge[at={(0,-2.4)}]{policy}{Risk Rules}
+  \DMNSource[at={(3.6,0)}]{reg}{Central Bank}
+  \DMNInformation{amt}{approve}
+  \DMNKnowledgeRequirement{policy}{approve}
+  \DMNAuthority{reg}{approve}
+\end{dmndiagram}</code></pre>
+<div class="fig"><img src="ex-monochrome.png" alt="Pure black-and-white DMN diagram"></div>
 </div></section>
 <section class="alt" id="commands"><div class="wrap"><h2>Commands</h2><p>The environment <code>dmndiagram</code> opens a DRD; placement is explicit.</p><table><thead><tr><th>Command</th><th>Purpose</th></tr></thead><tbody>
 <tr><td><code>\DMNDecision[opts]{id}{label}</code></td><td>Decision element.</td></tr>
