@@ -211,6 +211,56 @@
 \colorlet{dmn@draw}{black}
 \colorlet{dmn@tblhead}{mtdmnsoft}
 \ModelTeXDeclareDiagramKind{dmn/drd}{\modeltexDefaultRoute{straight}}
+\pgfdeclareshape{dmn knowledge shape}{
+  \inheritsavedanchors[from=rectangle]
+  \inheritanchorborder[from=rectangle]
+  \inheritanchor[from=rectangle]{center}
+  \inheritanchor[from=rectangle]{north}
+  \inheritanchor[from=rectangle]{south}
+  \inheritanchor[from=rectangle]{east}
+  \inheritanchor[from=rectangle]{west}
+  \inheritanchor[from=rectangle]{north east}
+  \inheritanchor[from=rectangle]{north west}
+  \inheritanchor[from=rectangle]{south east}
+  \inheritanchor[from=rectangle]{south west}
+  \backgroundpath{
+    \southwest \pgf@xa=\pgf@x \pgf@ya=\pgf@y
+    \northeast \pgf@xb=\pgf@x \pgf@yb=\pgf@y
+    \pgfmathsetlength{\pgf@xc}{3mm}
+    \pgfpathmoveto{\pgfpoint{\pgf@xa+\pgf@xc}{\pgf@yb}}
+    \pgfpathlineto{\pgfpoint{\pgf@xb}{\pgf@yb}}
+    \pgfpathlineto{\pgfpoint{\pgf@xb}{\pgf@ya+\pgf@xc}}
+    \pgfpathlineto{\pgfpoint{\pgf@xb-\pgf@xc}{\pgf@ya}}
+    \pgfpathlineto{\pgfpoint{\pgf@xa}{\pgf@ya}}
+    \pgfpathlineto{\pgfpoint{\pgf@xa}{\pgf@yb-\pgf@xc}}
+    \pgfpathclose
+  }
+}
+\pgfdeclareshape{dmn source shape}{
+  \inheritsavedanchors[from=rectangle]
+  \inheritanchorborder[from=rectangle]
+  \inheritanchor[from=rectangle]{center}
+  \inheritanchor[from=rectangle]{north}
+  \inheritanchor[from=rectangle]{south}
+  \inheritanchor[from=rectangle]{east}
+  \inheritanchor[from=rectangle]{west}
+  \inheritanchor[from=rectangle]{north east}
+  \inheritanchor[from=rectangle]{north west}
+  \inheritanchor[from=rectangle]{south east}
+  \inheritanchor[from=rectangle]{south west}
+  \backgroundpath{
+    \southwest \pgf@xa=\pgf@x \pgf@ya=\pgf@y
+    \northeast \pgf@xb=\pgf@x \pgf@yb=\pgf@y
+    \pgfpathmoveto{\pgfpoint{\pgf@xa}{\pgf@yb}}
+    \pgfpathlineto{\pgfpoint{\pgf@xb}{\pgf@yb}}
+    \pgfpathlineto{\pgfpoint{\pgf@xb}{\pgf@ya+3mm}}
+    \pgfpathcurveto
+      {\pgfpoint{\pgf@xb-8mm}{\pgf@ya-1.5mm}}
+      {\pgfpoint{\pgf@xa+8mm}{\pgf@ya+7.5mm}}
+      {\pgfpoint{\pgf@xa}{\pgf@ya+3mm}}
+    \pgfpathclose
+  }
+}
 \tikzset{
   dmn node/.style={draw=dmn@draw,thick,align=center,minimum width=28mm,minimum height=11mm,text width=25mm,
     inner sep=3pt,font=\small,fill=dmn@fill},
@@ -218,20 +268,8 @@
   dmn edge/.style={draw=dmn@draw,thick},
   dmn decision/.style={dmn node},
   dmn input/.style={dmn node,shape=rounded rectangle,rounded rectangle arc length=180},
-  dmn knowledge/.style={dmn node,draw=none,fill=none,
-    path picture={\draw[thick,draw=dmn@draw,fill=dmn@fill] ([xshift=3mm]path picture bounding box.north west)
-      -- (path picture bounding box.north east)
-      -- ([yshift=3mm]path picture bounding box.south east)
-      -- ([xshift=-3mm]path picture bounding box.south east)
-      -- (path picture bounding box.south west)
-      -- ([yshift=-3mm]path picture bounding box.north west) -- cycle;}},
-  dmn source/.style={dmn node,draw=none,fill=none,
-    path picture={\draw[thick,draw=dmn@draw,fill=dmn@fill] (path picture bounding box.north west)
-      -- (path picture bounding box.north east)
-      -- ([yshift=3mm]path picture bounding box.south east)
-      .. controls ([xshift=-8mm,yshift=-1.5mm]path picture bounding box.south east)
-         and ([xshift=8mm,yshift=7.5mm]path picture bounding box.south west)
-      .. ([yshift=3mm]path picture bounding box.south west) -- cycle;}},
+  dmn knowledge/.style={dmn node,shape=dmn knowledge shape},
+  dmn source/.style={dmn node,shape=dmn source shape},
   dmn service/.style={draw=dmn@draw,rounded corners=6mm,thick,inner sep=6mm},
   dmn annotation/.style={font=\small,align=left,text width=30mm,inner sep=4pt,draw=none,
     path picture={\draw[thick,draw=dmn@draw] ([xshift=4mm]path picture bounding box.north west)
