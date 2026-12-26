@@ -9,9 +9,9 @@
 %% Copyright (C) 2026 Geraldo Xexéo.
 %% LPPL 1.3c or later. Generated file; edit modeltex-dmn.dtx instead.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-dmn}[2026/12/20 v0.3.0 Decision Model and Notation (DRD and decision tables) with TikZ]
+\ProvidesPackage{modeltex-dmn}[2026/12/25 v0.3.1 Decision Model and Notation (DRD and decision tables) with TikZ]
 \RequirePackage{modeltex-base}[2026/12/20]
-\RequirePackage{array,colortbl}
+\RequirePackage{modeltex-table-basic}[2026/12/25]
 \usetikzlibrary{shapes.geometric,shapes.misc,shapes.multipart,arrows.meta,fit,calc,positioning}
 \definecolor{mtdmnaccent}{HTML}{25658F}
 \definecolor{mtdmnsoft}{HTML}{E8F4FB}
@@ -145,13 +145,18 @@
 \NewDocumentCommand\DMNKnowledgeRequirement{O{} m m}{\mtdmn@kreq[#1]{#2}{#3}{}}
 \NewDocumentCommand\DMNAuthority{O{} m m}{\mtdmn@auth[#1]{#2}{#3}{}}
 \NewDocumentCommand\DMNAssociation{O{} m m}{\mtdmn@assoc[#1]{#2}{#3}{}}
+\TableBasicDeclareStyle{dmn/table-head}{fill=dmn@tblhead,text=black,edge=dmn@draw,bold=true}
+\newif\ifdmn@firstrule
 \NewDocumentCommand\DMNTable{o m m m m}{%
   \begingroup\IfValueT{#1}{\noindent\textbf{#1}\par\nobreak\smallskip}%
-  \begin{tabular}{|>{\centering\arraybackslash}p{7mm}|#3|}\hline
-    \rowcolor{dmn@tblhead}\textbf{#2} & #4\\\hline\hline
-    #5
-  \end{tabular}\endgroup}
-\NewDocumentCommand\DMNRule{m m}{#1 & #2\\\hline}
+  \global\dmn@firstruletrue
+  \TableBasicBeginRaw[raw colspec={|>{\centering\arraybackslash}p{7mm}|#3|},
+      rules=grid,head divider=double,head style=dmn/table-head]{\textbf{#2} & #4}%
+    #5%
+  \TableBasicEndRaw\endgroup}
+\newcommand*\DMNRule[2]{%
+  \ifdmn@firstrule\noalign{\global\dmn@firstrulefalse}\else\hline\fi
+  #1 & #2\\}
 \endinput
 %%
 %% End of file `modeltex-dmn.sty'.
